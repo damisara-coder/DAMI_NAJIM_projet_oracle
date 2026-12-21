@@ -1,3 +1,4 @@
+-- ATTENTION : supprime BOUTIQUE et les comptes de test. Ne pas lancer avant le rendu sans raison.
 WHENEVER SQLERROR CONTINUE
 DROP USER test_operateur CASCADE;
 DROP USER test_reporting CASCADE;

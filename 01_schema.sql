@@ -33,4 +33,4 @@ CREATE TABLE lignes_commande (
   prix_unitaire NUMBER(10,2) NOT NULL CHECK (prix_unitaire > 0),
   PRIMARY KEY (id_commande, id_produit));
 
-ALTER SESSION SET CURRENT_SCHEMA = system;
+ALTER SESSION SET CURRENT_SCHEMA = sys;

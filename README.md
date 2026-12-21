@@ -9,8 +9,11 @@ P1 : administration et sécurité. P2 : données et performance.
 - Comptes : TEST_OPERATEUR, TEST_REPORTING
 - Toute modification du schéma est annoncée à l'autre avant fusion.
 
+## Environnement P1
+VM Oracle Linux (VirtualBox), Oracle AI Database 26ai Free (23.26), CDB FREE, PDB FREEPDB1, service freepdb1.
+Fichiers de données : /opt/oracle/oradata/FREE/FREEPDB1/
+
 ## Exécution
-Oracle Database Free (conteneur), PDB FREEPDB1. Version exacte : à compléter.
-Depuis ce dossier, en SYSTEM : `@00_master.sql`
-Attention : le script supprime et recrée BOUTIQUE et les comptes de test.
+Dossier : /opt/oracle/projet. En SYSDBA : ALTER SESSION SET CONTAINER = FREEPDB1; puis @00_master.sql
+00_reset.sql (suppression) n'est jamais lancé automatiquement.
 Mots de passe fournis : valeurs de laboratoire uniquement.

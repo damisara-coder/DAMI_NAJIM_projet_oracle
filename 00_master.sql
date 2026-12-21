@@ -1,5 +1,5 @@
--- À lancer en SYSTEM sur FREEPDB1
-@00_reset.sql
+-- À lancer en SYSDBA, après ALTER SESSION SET CONTAINER = FREEPDB1
+-- Le reset (00_reset.sql) n'est PAS appelé ici : à lancer à la main, seulement pour reconstruire.
 WHENEVER SQLERROR EXIT FAILURE
 @01_schema.sql
 @jeu_test.sql
