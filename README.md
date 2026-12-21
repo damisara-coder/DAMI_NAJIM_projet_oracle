@@ -1,5 +1,6 @@
 # Projet Oracle : contrat d'équipe
-P1 : administration et sécurité. P2 : données et performance.
+P1 : DAMI Sara (administration et sécurité)
+P2 : NAJIM Fatima (données et performance)
 
 ## Noms communs
 - Schéma : BOUTIQUE (sans connexion) ; tablespace : BOUTIQUE_DATA
