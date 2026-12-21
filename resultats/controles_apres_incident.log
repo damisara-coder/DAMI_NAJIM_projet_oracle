@@ -1,0 +1,28 @@
+=== Controles : apres_incident ===
+
+HEURE                                                                                                                                                 
+-------------------                                                                                                                                   
+2026-12-21 22:56:17                                                                                                                                   
+
+
+TABLE_NOM               NB                                                                                                                            
+--------------- ----------                                                                                                                            
+clients                  2                                                                                                                            
+categories               1                                                                                                                            
+produits                 2                                                                                                                            
+commandes                0                                                                                                                            
+lignes_commande          0                                                                                                                            
+
+
+no rows selected
+
+
+LIGNES_ORPHELINES                                                                                                                                     
+-----------------                                                                                                                                     
+                0                                                                                                                                     
+
+
+CONTRAINTES_NON_VALIDES                                                                                                                               
+-----------------------                                                                                                                               
+                      0                                                                                                                               
+
