@@ -1,0 +1,76 @@
+SQL> 
+SQL> CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/freepdb1
+Connected.
+SQL> VARIABLE v_id NUMBER
+SQL> -- AUTORISE
+SQL> INSERT INTO boutique.commandes (id_client,date_commande,statut)
+  2    VALUES (2,SYSDATE,'EN_ATTENTE') RETURNING id_commande INTO :v_id;
+
+1 row created.
+
+SQL> INSERT INTO boutique.lignes_commande VALUES (:v_id,2,1,100);
+
+1 row created.
+
+SQL> UPDATE boutique.commandes SET statut='PAYEE' WHERE id_commande=:v_id;
+
+1 row updated.
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> -- REFUSE
+SQL> UPDATE boutique.produits SET prix=1 WHERE id_produit=1;
+UPDATE boutique.produits SET prix=1 WHERE id_produit=1
+                *
+ERROR at line 1:
+ORA-41900: missing UPDATE privilege on "BOUTIQUE"."PRODUITS" 
+Help: https://docs.oracle.com/error-help/db/ora-41900/ 
+
+
+SQL> DELETE FROM boutique.commandes WHERE id_commande=1;
+DELETE FROM boutique.commandes WHERE id_commande=1
+                     *
+ERROR at line 1:
+ORA-41900: missing DELETE privilege on "BOUTIQUE"."COMMANDES" 
+Help: https://docs.oracle.com/error-help/db/ora-41900/ 
+
+
+SQL> CREATE TABLE interdit (x NUMBER);
+CREATE TABLE interdit (x NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges 
+Help: https://docs.oracle.com/error-help/db/ora-01031/ 
+
+
+SQL> 
+SQL> CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/freepdb1
+Connected.
+SQL> -- AUTORISE
+SQL> SELECT COUNT(1) FROM boutique.v_ventes;
+
+  COUNT(1)                                                                      
+----------                                                                      
+         1                                                                      
+
+SQL> -- REFUSE
+SQL> SELECT id_client, nom FROM boutique.clients;
+SELECT id_client, nom FROM boutique.clients
+                                    *
+ERROR at line 1:
+ORA-00942: table or view "BOUTIQUE"."CLIENTS" does not exist 
+Help: https://docs.oracle.com/error-help/db/ora-00942/ 
+
+
+SQL> DELETE FROM boutique.v_commandes;
+DELETE FROM boutique.v_commandes
+                     *
+ERROR at line 1:
+ORA-41900: missing DELETE privilege on "BOUTIQUE"."V_COMMANDES" 
+Help: https://docs.oracle.com/error-help/db/ora-41900/ 
+
+
+SQL> 
+SQL> SPOOL OFF

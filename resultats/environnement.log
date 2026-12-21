@@ -1,0 +1,40 @@
+SQL> SELECT banner_full FROM v$version;
+
+BANNER_FULL                                                                     
+--------------------------------------------------------------------------------
+Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for F
+ree                                                                             
+Version 23.26.3.0.0                                                             
+                                                                                
+
+SQL> SELECT name, open_mode FROM v$pdbs;
+
+NAME                                                                            
+--------------------------------------------------------------------------------
+OPEN_MODE                                                                       
+----------                                                                      
+FREEPDB1                                                                        
+READ WRITE                                                                      
+                                                                                
+
+SQL> SHOW PARAMETER sga
+
+NAME                                 TYPE        VALUE                          
+------------------------------------ ----------- ------------------------------ 
+allow_group_access_to_sga            boolean     FALSE                          
+lock_sga                             boolean     FALSE                          
+pre_page_sga                         boolean     TRUE                           
+sga_max_size                         big integer 1040M                          
+sga_min_size                         big integer 0                              
+sga_target                           big integer 0                              
+SQL> SELECT file_name FROM dba_data_files WHERE tablespace_name = 'SYSTEM';
+
+FILE_NAME                                                                       
+--------------------------------------------------------------------------------
+/opt/oracle/oradata/FREE/FREEPDB1/system01.dbf                                  
+
+SQL> SELECT username FROM dba_users WHERE username IN ('BOUTIQUE','TEST_OPERATEUR','TEST_REPORTING');
+
+no rows selected
+
+SQL> SPOOL OFF
