@@ -4,6 +4,6 @@ WHENEVER SQLERROR EXIT FAILURE
 @00_env.sql
 ALTER SESSION SET CONTAINER = &pdb;
 @01_schema.sql
-@jeu_test.sql
+@02_chargement.sql
 @03_acces.sql
 @03b_tests_acces.sql

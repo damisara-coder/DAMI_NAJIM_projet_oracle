@@ -1,0 +1,98 @@
+SQL> SELECT (SELECT COUNT(*) FROM clients) cli, (SELECT COUNT(*) FROM produits) prod,
+  2  	    (SELECT COUNT(*) FROM commandes) cmd, (SELECT COUNT(*) FROM lignes_commande) lig
+  3  FROM dual;
+
+       CLI       PROD        CMD        LIG                                                                                                           
+---------- ---------- ---------- ----------                                                                                                           
+     20000       5000     200000     699322                                                                                                           
+
+Elapsed: 00:00:00.22
+SQL> SELECT MIN(date_commande), MAX(date_commande) FROM commandes;
+
+MIN(DATE_ MAX(DATE_                                                                                                                                   
+--------- ---------                                                                                                                                   
+01-JAN-24 31-DEC-25                                                                                                                                   
+
+Elapsed: 00:00:00.23
+SQL> SELECT TO_CHAR(date_commande,'YYYY-MM') mois, COUNT(*) FROM commandes
+  2  GROUP BY TO_CHAR(date_commande,'YYYY-MM') ORDER BY 1;
+
+MOIS      COUNT(*)                                                                                                                                    
+------- ----------                                                                                                                                    
+2024-01       6697                                                                                                                                    
+2024-02       6167                                                                                                                                    
+2024-03       6690                                                                                                                                    
+2024-04       6402                                                                                                                                    
+2024-05       6493                                                                                                                                    
+2024-06       6456                                                                                                                                    
+2024-07      16672                                                                                                                                    
+2024-08       6701                                                                                                                                    
+2024-09       6425                                                                                                                                    
+2024-10       6628                                                                                                                                    
+2024-11       6305                                                                                                                                    
+2024-12      18511                                                                                                                                    
+2025-01       6764                                                                                                                                    
+2025-02       5941                                                                                                                                    
+2025-03       6569                                                                                                                                    
+2025-04       6390                                                                                                                                    
+2025-05       6524                                                                                                                                    
+2025-06       6394                                                                                                                                    
+2025-07      16561                                                                                                                                    
+2025-08       6728                                                                                                                                    
+2025-09       6558                                                                                                                                    
+2025-10       6573                                                                                                                                    
+2025-11       6271                                                                                                                                    
+2025-12      18580                                                                                                                                    
+
+24 rows selected.
+
+Elapsed: 00:00:00.25
+SQL> SELECT statut, ROUND(100 * RATIO_TO_REPORT(COUNT(*)) OVER (), 1) pct
+  2  FROM commandes GROUP BY statut;
+
+STATUT              PCT                                                                                                                               
+------------ ----------                                                                                                                               
+LIVREE             59.9                                                                                                                               
+PAYEE                15                                                                                                                               
+ANNULEE               5                                                                                                                               
+EN_ATTENTE          5.1                                                                                                                               
+EXPEDIEE             15                                                                                                                               
+
+Elapsed: 00:00:00.12
+SQL> SELECT ROUND(100 * SUM(CASE WHEN rang <= 1000 THEN q END) / SUM(q), 1) pct_top20
+  2  FROM (SELECT SUM(quantite) q, ROW_NUMBER() OVER (ORDER BY SUM(quantite) DESC) rang
+  3  	   FROM lignes_commande GROUP BY id_produit);
+
+ PCT_TOP20                                                                                                                                            
+----------                                                                                                                                            
+        80                                                                                                                                            
+
+Elapsed: 00:00:00.16
+SQL> SELECT id_client, COUNT(*) FROM commandes GROUP BY id_client
+  2  ORDER BY 2 DESC FETCH FIRST 10 ROWS ONLY;
+
+ ID_CLIENT   COUNT(*)                                                                                                                                 
+---------- ----------                                                                                                                                 
+        36        439                                                                                                                                 
+        23        431                                                                                                                                 
+        38        428                                                                                                                                 
+        91        428                                                                                                                                 
+        21        427                                                                                                                                 
+         7        426                                                                                                                                 
+        44        426                                                                                                                                 
+        41        426                                                                                                                                 
+        54        424                                                                                                                                 
+        97        423                                                                                                                                 
+
+10 rows selected.
+
+Elapsed: 00:00:00.13
+SQL> SELECT COUNT(*) client_5000 FROM commandes WHERE id_client = 5000
+  2    AND date_commande >= DATE '2025-01-01' AND date_commande < DATE '2026-01-01';
+
+CLIENT_5000                                                                                                                                           
+-----------                                                                                                                                           
+          2                                                                                                                                           
+
+Elapsed: 00:00:00.03
+SQL> SPOOL OFF
