@@ -1,0 +1,29 @@
+;;; 
+Import: Release 23.26.3.0.0 - Production on Mon Dec 21 23:08:40 2026
+Version 23.26.3.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+;;; 
+Connected to: Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free
+Master table "TP_BACKUP"."SYS_IMPORT_SCHEMA_01" successfully loaded/unloaded
+Starting "TP_BACKUP"."SYS_IMPORT_SCHEMA_01":  tp_backup/********@//localhost:1521/freepdb1 schemas=BOUTIQUE directory=DP_DIR dumpfile=boutique_t0.dmp logfile=imp_t0.log 
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA/LOGREP
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "BOUTIQUE"."CATEGORIES"                       5.6 KB       1 rows
+. . imported "BOUTIQUE"."CLIENTS"                          7.4 KB       2 rows
+. . imported "BOUTIQUE"."COMMANDES"                        6.5 KB       1 rows
+. . imported "BOUTIQUE"."LIGNES_COMMANDE"                  6.5 KB       1 rows
+. . imported "BOUTIQUE"."PRODUITS"                         6.5 KB       2 rows
+Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/IDENTITY_COLUMN
+Processing object type SCHEMA_EXPORT/VIEW/VIEW
+Processing object type SCHEMA_EXPORT/VIEW/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Job "TP_BACKUP"."SYS_IMPORT_SCHEMA_01" successfully completed at Mon Dec 21 23:09:31 2026 elapsed 0 00:00:46

@@ -1,0 +1,30 @@
+=== Controles : avant_incident ===
+
+HEURE                                                                                                                                                 
+-------------------                                                                                                                                   
+2026-12-21 22:48:44                                                                                                                                   
+
+
+TABLE_NOM               NB                                                                                                                            
+--------------- ----------                                                                                                                            
+clients                  2                                                                                                                            
+categories               1                                                                                                                            
+produits                 2                                                                                                                            
+commandes                6                                                                                                                            
+lignes_commande          6                                                                                                                            
+
+
+MOIS         TOTAL                                                                                                                                    
+------- ----------                                                                                                                                    
+2026-12       1200                                                                                                                                    
+
+
+LIGNES_ORPHELINES                                                                                                                                     
+-----------------                                                                                                                                     
+                0                                                                                                                                     
+
+
+CONTRAINTES_NON_VALIDES                                                                                                                               
+-----------------------                                                                                                                               
+                      0                                                                                                                               
+
