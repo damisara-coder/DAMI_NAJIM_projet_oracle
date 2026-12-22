@@ -1,0 +1,425 @@
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+--------------------------------------------------------------------------------------------------------------------------------------------------                                                      
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------                                                      
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:03.87 |    1965 |   1649 |       |       |          |                                                      
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:03.87 |    1965 |   1649 |       |       |          |                                                      
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:03.87 |    1965 |   1649 | 73728 | 73728 |          |                                                      
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:03.76 |    1965 |   1649 | 20480 | 20480 |18432  (0)|                                                      
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:02.75 |    1965 |   1649 |       |       |          |                                                      
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:02.74 |    1965 |   1649 |       |       |          |                                                      
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:01.32 |    1278 |   1062 |       |       |          |                                                      
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.02 |     870 |    862 |       |       |          |                                                      
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.66 |     408 |    200 |       |       |          |                                                      
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:02.26 |     687 |    587 |       |       |          |                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC )<=20)                                                                
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+38 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:00.04 |    1965 |       |       |          |                                                               
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:00.04 |    1965 |       |       |          |                                                               
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:00.04 |    1965 | 73728 | 73728 |          |                                                               
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:00.04 |    1965 | 20480 | 20480 |18432  (0)|                                                               
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:00.01 |    1278 |       |       |          |                                                               
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.01 |     870 |       |       |          |                                                               
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.01 |     408 |       |       |          |                                                               
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:00.01 |     687 |       |       |          |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE")                                                                            
+              DESC )<=20)                                                                                                                                                                               
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:00.03 |    1965 |       |       |          |                                                               
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:00.03 |    1965 |       |       |          |                                                               
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:00.03 |    1965 | 73728 | 73728 |          |                                                               
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:00.03 |    1965 | 20480 | 20480 |18432  (0)|                                                               
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:00.04 |    1965 |       |       |          |                                                               
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:00.04 |    1965 |       |       |          |                                                               
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:00.04 |    1278 |       |       |          |                                                               
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.01 |     870 |       |       |          |                                                               
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.01 |     408 |       |       |          |                                                               
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:00.01 |     687 |       |       |          |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE")                                                                            
+              DESC )<=20)                                                                                                                                                                               
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 73728 | 73728 |          |                                                               
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 20480 | 20480 |18432  (0)|                                                               
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:00.01 |    1278 |       |       |          |                                                               
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.18 |     870 |       |       |          |                                                               
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.01 |     408 |       |       |          |                                                               
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:00.01 |     687 |       |       |          |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE")                                                                            
+              DESC )<=20)                                                                                                                                                                               
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 73728 | 73728 |          |                                                               
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 20480 | 20480 |18432  (0)|                                                               
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:00.01 |    1278 |       |       |          |                                                               
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.01 |     870 |       |       |          |                                                               
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.01 |     408 |       |       |          |                                                               
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:00.01 |     687 |       |       |          |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE")                                                                            
+              DESC )<=20)                                                                                                                                                                               
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+      21249 31-DEC-25 LIVREE          8380.79                                                                                                                                                           
+     185021 30-DEC-25 LIVREE          8450.37                                                                                                                                                           
+     166902 30-DEC-25 EXPEDIEE       18160.63                                                                                                                                                           
+      33473 30-DEC-25 EXPEDIEE        3483.74                                                                                                                                                           
+      90420 30-DEC-25 EN_ATTENTE      6415.59                                                                                                                                                           
+      53490 29-DEC-25 LIVREE          9279.14                                                                                                                                                           
+      73143 29-DEC-25 LIVREE          7542.88                                                                                                                                                           
+     127948 28-DEC-25 EXPEDIEE        7311.97                                                                                                                                                           
+     175909 28-DEC-25 LIVREE           9479.3                                                                                                                                                           
+     198349 27-DEC-25 LIVREE          9078.46                                                                                                                                                           
+     189949 27-DEC-25 PAYEE           8997.68                                                                                                                                                           
+      71407 27-DEC-25 ANNULEE         7007.37                                                                                                                                                           
+     126222 26-DEC-25 LIVREE          4693.96                                                                                                                                                           
+      62724 26-DEC-25 LIVREE          5331.18                                                                                                                                                           
+     162705 25-DEC-25 PAYEE           4081.35                                                                                                                                                           
+     150096 24-DEC-25 EXPEDIEE         5751.6                                                                                                                                                           
+     152419 24-DEC-25 LIVREE         21104.53                                                                                                                                                           
+     108622 23-DEC-25 LIVREE          9669.31                                                                                                                                                           
+      33035 22-DEC-25 LIVREE         10260.96                                                                                                                                                           
+      32150 22-DEC-25 LIVREE          7816.77                                                                                                                                                           
+
+20 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 658855079                                                                                                                                                                              
+                                                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+| Id  | Operation                        | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+|   0 | SELECT STATEMENT                 |                 |      1 |        |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  1 |  VIEW                            |                 |      1 |     20 |     20 |00:00:00.05 |    1965 |       |       |          |                                                               
+|*  2 |   WINDOW NOSORT STOPKEY          |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 73728 | 73728 |          |                                                               
+|   3 |    SORT GROUP BY                 |                 |      1 |     17 |     20 |00:00:00.05 |    1965 | 20480 | 20480 |18432  (0)|                                                               
+|*  4 |     FILTER                       |                 |      1 |        |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   5 |      NESTED LOOPS                |                 |      1 |     17 |    687 |00:00:00.01 |    1965 |       |       |          |                                                               
+|   6 |       NESTED LOOPS               |                 |      1 |     17 |    687 |00:00:00.01 |    1278 |       |       |          |                                                               
+|*  7 |        TABLE ACCESS FULL         | COMMANDES       |      1 |      5 |    203 |00:00:00.01 |     870 |       |       |          |                                                               
+|*  8 |        INDEX RANGE SCAN          | SYS_C007960     |    203 |      3 |    687 |00:00:00.01 |     408 |       |       |          |                                                               
+|   9 |       TABLE ACCESS BY INDEX ROWID| LIGNES_COMMANDE |    687 |      3 |    687 |00:00:00.01 |     687 |       |       |          |                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------                                                               
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE")                                                                            
+              DESC )<=20)                                                                                                                                                                               
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   7 - filter(("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+   8 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+
+39 rows selected.
+

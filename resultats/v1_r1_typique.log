@@ -1,0 +1,335 @@
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------------------------------                                                 
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers | Reads  |  OMem |  1Mem | Used-Mem |                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------------------                                                 
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |      1 |       |       |          |                                                 
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |      1 |       |       |          |                                                 
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 |      1 | 73728 | 73728 |          |                                                 
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |      1 |  2048 |  2048 | 2048  (0)|                                                 
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |      1 |       |       |          |                                                 
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |      1 |       |       |          |                                                 
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |      1 |       |       |          |                                                 
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |      1 |       |       |          |                                                 
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |      1 |       |       |          |                                                 
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |      0 |       |       |          |                                                 
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |      0 |       |       |          |                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------------------                                                 
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC )<=20)                                                                
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+43 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 | 73728 | 73728 |          |                                                          
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|                                                          
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |       |       |          |                                                          
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |                                                          
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |                                                          
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC                                                                       
+              )<=20)                                                                                                                                                                                    
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+44 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 | 73728 | 73728 |          |                                                          
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|                                                          
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |       |       |          |                                                          
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |                                                          
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |                                                          
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC                                                                       
+              )<=20)                                                                                                                                                                                    
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+44 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 | 73728 | 73728 |          |                                                          
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|                                                          
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |       |       |          |                                                          
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |                                                          
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |                                                          
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC                                                                       
+              )<=20)                                                                                                                                                                                    
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+44 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 | 73728 | 73728 |          |                                                          
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|                                                          
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |       |       |          |                                                          
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |                                                          
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |                                                          
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC                                                                       
+              )<=20)                                                                                                                                                                                    
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+44 rows selected.
+
+
+ID_COMMANDE DATE_COMM STATUT          MONTANT                                                                                                                                                           
+----------- --------- ------------ ----------                                                                                                                                                           
+     118605 04-JUL-25 LIVREE          4795.67                                                                                                                                                           
+      24709 23-JAN-25 LIVREE         11361.38                                                                                                                                                           
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  1ngp8u1v5v3mw, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ c.id_commande, c.date_commande,                                                                                                                                    
+c.statut,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                         
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+WHERE c.id_client = :id_client   AND c.date_commande >=                                                                                                                                                 
+TO_DATE(:date_debut,'YYYY-MM-DD')   AND c.date_commande <                                                                                                                                               
+TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY c.id_commande,                                                                                                                                                 
+c.date_commande, c.statut ORDER BY c.date_commande DESC, c.id_commande                                                                                                                                  
+DESC FETCH FIRST 20 ROWS ONLY                                                                                                                                                                           
+                                                                                                                                                                                                        
+Plan hash value: 1784664476                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+| Id  | Operation                         | Name                | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+|   0 | SELECT STATEMENT                  |                     |      1 |        |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  1 |  VIEW                             |                     |      1 |     20 |      2 |00:00:00.01 |      17 |       |       |          |                                                          
+|*  2 |   WINDOW NOSORT STOPKEY           |                     |      1 |     17 |      2 |00:00:00.01 |      17 | 73728 | 73728 |          |                                                          
+|   3 |    SORT GROUP BY                  |                     |      1 |     17 |      2 |00:00:00.01 |      17 |  2048 |  2048 | 2048  (0)|                                                          
+|*  4 |     FILTER                        |                     |      1 |        |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   5 |      NESTED LOOPS                 |                     |      1 |     17 |      6 |00:00:00.01 |      17 |       |       |          |                                                          
+|   6 |       NESTED LOOPS                |                     |      1 |     17 |      6 |00:00:00.01 |      11 |       |       |          |                                                          
+|   7 |        TABLE ACCESS BY INDEX ROWID| COMMANDES           |      1 |      5 |      2 |00:00:00.01 |       5 |       |       |          |                                                          
+|*  8 |         INDEX RANGE SCAN          | IDX_CMD_CLIENT_DATE |      1 |      5 |      2 |00:00:00.01 |       3 |       |       |          |                                                          
+|*  9 |        INDEX RANGE SCAN           | SYS_C007960         |      2 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+|  10 |       TABLE ACCESS BY INDEX ROWID | LIGNES_COMMANDE     |      6 |      3 |      6 |00:00:00.01 |       6 |       |       |          |                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------                                                          
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   1 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=20)                                                                                                                                        
+   2 - filter(ROW_NUMBER() OVER ( ORDER BY INTERNAL_FUNCTION("C"."DATE_COMMANDE") DESC ,INTERNAL_FUNCTION("C"."ID_COMMANDE") DESC                                                                       
+              )<=20)                                                                                                                                                                                    
+   4 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   8 - access("C"."ID_CLIENT"=:ID_CLIENT AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                 
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD'))                                                                                                                                      
+   9 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+44 rows selected.
+

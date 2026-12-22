@@ -1,0 +1,121 @@
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index altered.
+
+
+Index created.
+
+
+PL/SQL procedure successfully completed.
+
+
+20 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+2 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+360 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+30 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+10 rows created.
+
+
+Index altered.
+
+
+Index altered.
+
+
+PL/SQL procedure successfully completed.
+
+
+20 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+2 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+360 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+30 rows created.
+
+
+PL/SQL procedure successfully completed.
+
+
+10 rows created.
+
+
+RE CAS        VE     LIGNES                                                                                                                           
+-- ---------- -- ----------                                                                                                                           
+R1 gros       AP         20                                                                                                                           
+R1 gros       AV         20                                                                                                                           
+R1 typique    AP          2                                                                                                                           
+R1 typique    AV          2                                                                                                                           
+R2 12mois     AP        360                                                                                                                           
+R2 12mois     AV        360                                                                                                                           
+R2 1mois      AP         30                                                                                                                           
+R2 1mois      AV         30                                                                                                                           
+R3 3mois      AP         10                                                                                                                           
+R3 3mois      AV         10                                                                                                                           
+
+10 rows selected.
+
+
+RE DIFFERENCES                                                                                                                                        
+-- -----------                                                                                                                                        
+R1           0                                                                                                                                        
+
+
+RE DIFFERENCES                                                                                                                                        
+-- -----------                                                                                                                                        
+R2           0                                                                                                                                        
+
+
+RE DIFFERENCES                                                                                                                                        
+-- -----------                                                                                                                                        
+R3           0                                                                                                                                        
+
+
+Table dropped.
+
+
+Table dropped.
+
+
+Table dropped.
+

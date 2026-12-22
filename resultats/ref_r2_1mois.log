@@ -1,0 +1,486 @@
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.32 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.32 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.32 |    3038 |  1088K|  1088K| 1429K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:00.30 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:00.29 |    3038 |  2078K|  2078K| 1663K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.25 |    3008 |  2213K|  1968K| 3072K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.03 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.10 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.24 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.24 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.24 |    3038 |  1088K|  1088K| 1426K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:00.25 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:00.24 |    3038 |  2078K|  2078K| 1689K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.20 |    3008 |  2213K|  1968K| 2026K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.02 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.09 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.97 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.97 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.97 |    3038 |  1088K|  1088K| 1422K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:00.82 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:00.81 |    3038 |  2078K|  2078K| 1686K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.73 |    3008 |  2213K|  1968K| 2078K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.04 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.10 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.58 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.58 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.58 |    3038 |  1088K|  1088K| 1421K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:00.38 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:00.36 |    3038 |  2078K|  2078K| 1634K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.32 |    3008 |  2213K|  1968K| 2052K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.03 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.78 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.25 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.25 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.25 |    3038 |  1088K|  1088K| 1422K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:00.25 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:00.24 |    3038 |  2078K|  2078K| 1687K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.21 |    3008 |  2213K|  1968K| 2051K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.03 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.09 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+
+
+MOIS      ID_CATEGORIE    MONTANT                                                                                                                                                                       
+--------- ------------ ----------                                                                                                                                                                       
+01-DEC-25            1 5372160.64                                                                                                                                                                       
+01-DEC-25            2 3998629.18                                                                                                                                                                       
+01-DEC-25            3 5334198.73                                                                                                                                                                       
+01-DEC-25            4  4316844.2                                                                                                                                                                       
+01-DEC-25            5 5212333.49                                                                                                                                                                       
+01-DEC-25            6  5060126.6                                                                                                                                                                       
+01-DEC-25            7  5227716.4                                                                                                                                                                       
+01-DEC-25            8 5034251.65                                                                                                                                                                       
+01-DEC-25            9 4693728.49                                                                                                                                                                       
+01-DEC-25           10 4396386.71                                                                                                                                                                       
+01-DEC-25           11 4400728.17                                                                                                                                                                       
+01-DEC-25           12 4585455.52                                                                                                                                                                       
+01-DEC-25           13 4550823.44                                                                                                                                                                       
+01-DEC-25           14  5834750.7                                                                                                                                                                       
+01-DEC-25           15 4927930.84                                                                                                                                                                       
+01-DEC-25           16 4407334.99                                                                                                                                                                       
+01-DEC-25           17 4290715.96                                                                                                                                                                       
+01-DEC-25           18 5075896.34                                                                                                                                                                       
+01-DEC-25           19 5545819.96                                                                                                                                                                       
+01-DEC-25           20 5388010.36                                                                                                                                                                       
+01-DEC-25           21 5880105.62                                                                                                                                                                       
+01-DEC-25           22 4697054.53                                                                                                                                                                       
+01-DEC-25           23 4960194.38                                                                                                                                                                       
+01-DEC-25           24  4470004.6                                                                                                                                                                       
+01-DEC-25           25 4596073.89                                                                                                                                                                       
+01-DEC-25           26 5055764.05                                                                                                                                                                       
+01-DEC-25           27 4790887.87                                                                                                                                                                       
+01-DEC-25           28 4689415.75                                                                                                                                                                       
+01-DEC-25           29 4461271.26                                                                                                                                                                       
+01-DEC-25           30 4597117.95                                                                                                                                                                       
+
+30 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  a49kv7a6v9g38, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ TRUNC(c.date_commande,'MM') mois,                                                                                                                                  
+p.id_categorie,        SUM(l.quantite * l.prix_unitaire) montant FROM                                                                                                                                   
+commandes c JOIN lignes_commande l ON l.id_commande = c.id_commande                                                                                                                                     
+JOIN produits p ON p.id_produit = l.id_produit WHERE c.statut <>                                                                                                                                        
+'ANNULEE'   AND c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')                                                                                                                                    
+AND c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                         
+TRUNC(c.date_commande,'MM'), p.id_categorie ORDER BY 1, 2                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 4233859448                                                                                                                                                                             
+                                                                                                                                                                                                        
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+| Id  | Operation              | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+|   0 | SELECT STATEMENT       |                 |      1 |        |     30 |00:00:00.93 |    3038 |       |       |          |                                                                         
+|   1 |  SORT ORDER BY         |                 |      1 |  23497 |     30 |00:00:00.93 |    3038 |  2048 |  2048 | 2048  (0)|                                                                         
+|   2 |   HASH GROUP BY        |                 |      1 |  23497 |     30 |00:00:00.93 |    3038 |  1088K|  1088K| 1415K (0)|                                                                         
+|*  3 |    FILTER              |                 |      1 |        |  61683 |00:00:01.05 |    3038 |       |       |          |                                                                         
+|*  4 |     HASH JOIN          |                 |      1 |  23497 |  61683 |00:00:01.03 |    3038 |  2078K|  2078K| 1690K (0)|                                                                         
+|   5 |      TABLE ACCESS FULL | PRODUITS        |      1 |   5000 |   5000 |00:00:00.01 |      30 |       |       |          |                                                                         
+|*  6 |      HASH JOIN         |                 |      1 |  23497 |  61683 |00:00:00.80 |    3008 |  2213K|  1968K| 2077K (0)|                                                                         
+|*  7 |       TABLE ACCESS FULL| COMMANDES       |      1 |   6786 |  17637 |00:00:00.10 |     869 |       |       |          |                                                                         
+|   8 |       TABLE ACCESS FULL| LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.31 |    2139 |       |       |          |                                                                         
+-------------------------------------------------------------------------------------------------------------------------------                                                                         
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   3 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   4 - access("P"."ID_PRODUIT"="L"."ID_PRODUIT")                                                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+Note                                                                                                                                                                                                    
+-----                                                                                                                                                                                                   
+   - this is an adaptive plan                                                                                                                                                                           
+                                                                                                                                                                                                        
+
+39 rows selected.
+

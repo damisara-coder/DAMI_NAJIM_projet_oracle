@@ -1,0 +1,348 @@
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.10 |    3068 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.10 |    3068 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.10 |    3068 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.10 |    3068 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.09 |    3068 |  1285K|  1285K| 1494K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.08 |    3068 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.08 |    3068 |  3201K|  3201K| 2574K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.02 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.02 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.09 |    3008 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.09 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.09 |    3008 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.09 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.09 |    3008 |  1285K|  1285K| 1475K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.08 |    3008 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.08 |    3008 |  3201K|  3201K| 2763K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.02 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.02 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.09 |    3008 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.09 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.09 |    3008 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.09 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.09 |    3008 |  1285K|  1285K| 1494K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.07 |    3008 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.07 |    3008 |  3201K|  3201K| 2762K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.02 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.03 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.10 |    3008 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.10 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.10 |    3008 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.10 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.10 |    3008 |  1285K|  1285K| 1501K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.08 |    3008 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.07 |    3008 |  3201K|  3201K| 2762K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.02 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.03 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.07 |    3008 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.07 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.07 |    3008 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.07 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.07 |    3008 |  1285K|  1285K| 1498K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.06 |    3008 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.06 |    3008 |  3201K|  3201K| 2742K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.02 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.02 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+
+
+ID_PRODUIT QUANTITE_TOTALE                                                                                                                                                                              
+---------- ---------------                                                                                                                                                                              
+        98             303                                                                                                                                                                              
+       600             283                                                                                                                                                                              
+       435             280                                                                                                                                                                              
+       259             277                                                                                                                                                                              
+       134             276                                                                                                                                                                              
+       690             273                                                                                                                                                                              
+       749             273                                                                                                                                                                              
+       640             272                                                                                                                                                                              
+       679             270                                                                                                                                                                              
+       283             269                                                                                                                                                                              
+
+10 rows selected.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  fzt71u7m30z5h, child number 0                                                                                                                                                                   
+-------------------------------------                                                                                                                                                                   
+SELECT /*+ GATHER_PLAN_STATISTICS */ l.id_produit, SUM(l.quantite)                                                                                                                                      
+quantite_totale FROM commandes c JOIN lignes_commande l ON                                                                                                                                              
+l.id_commande = c.id_commande WHERE c.statut <> 'ANNULEE'   AND                                                                                                                                         
+c.date_commande >= TO_DATE(:date_debut,'YYYY-MM-DD')   AND                                                                                                                                              
+c.date_commande <  TO_DATE(:date_fin,'YYYY-MM-DD') GROUP BY                                                                                                                                             
+l.id_produit ORDER BY quantite_totale DESC, l.id_produit FETCH FIRST 10                                                                                                                                 
+ROWS ONLY                                                                                                                                                                                               
+                                                                                                                                                                                                        
+Plan hash value: 3807281552                                                                                                                                                                             
+                                                                                                                                                                                                        
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+| Id  | Operation                 | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+|   0 | SELECT STATEMENT          |                 |      1 |        |     10 |00:00:00.07 |    3008 |       |       |          |                                                                      
+|   1 |  SORT ORDER BY            |                 |      1 |     10 |     10 |00:00:00.07 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|*  2 |   VIEW                    |                 |      1 |     10 |     10 |00:00:00.07 |    3008 |       |       |          |                                                                      
+|*  3 |    WINDOW SORT PUSHED RANK|                 |      1 |   5000 |     10 |00:00:00.07 |    3008 |  2048 |  2048 | 2048  (0)|                                                                      
+|   4 |     HASH GROUP BY         |                 |      1 |   5000 |   4976 |00:00:00.07 |    3008 |  1285K|  1285K| 1498K (0)|                                                                      
+|*  5 |      FILTER               |                 |      1 |        |    104K|00:00:00.05 |    3008 |       |       |          |                                                                      
+|*  6 |       HASH JOIN           |                 |      1 |  69728 |    104K|00:00:00.05 |    3008 |  3201K|  3201K| 2766K (0)|                                                                      
+|*  7 |        TABLE ACCESS FULL  | COMMANDES       |      1 |  20138 |  29852 |00:00:00.01 |     869 |       |       |          |                                                                      
+|   8 |        TABLE ACCESS FULL  | LIGNES_COMMANDE |      1 |    699K|    699K|00:00:00.02 |    2139 |       |       |          |                                                                      
+----------------------------------------------------------------------------------------------------------------------------------                                                                      
+                                                                                                                                                                                                        
+Predicate Information (identified by operation id):                                                                                                                                                     
+---------------------------------------------------                                                                                                                                                     
+                                                                                                                                                                                                        
+   2 - filter("from$_subquery$_004"."rowlimit_$$_rownumber"<=10)                                                                                                                                        
+   3 - filter(ROW_NUMBER() OVER ( ORDER BY SUM("L"."QUANTITE") DESC ,"L"."ID_PRODUIT")<=10)                                                                                                             
+   5 - filter(TO_DATE(:DATE_FIN,'YYYY-MM-DD')>TO_DATE(:DATE_DEBUT,'YYYY-MM-DD'))                                                                                                                        
+   6 - access("L"."ID_COMMANDE"="C"."ID_COMMANDE")                                                                                                                                                      
+   7 - filter(("C"."STATUT"<>'ANNULEE' AND "C"."DATE_COMMANDE">=TO_DATE(:DATE_DEBUT,'YYYY-MM-DD') AND                                                                                                   
+              "C"."DATE_COMMANDE"<TO_DATE(:DATE_FIN,'YYYY-MM-DD')))                                                                                                                                     
+                                                                                                                                                                                                        
+
+36 rows selected.
+

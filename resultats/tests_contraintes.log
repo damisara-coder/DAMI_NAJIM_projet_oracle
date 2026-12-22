@@ -1,0 +1,34 @@
+SQL> UPDATE boutique.produits SET prix = 0 WHERE id_produit = 1;
+UPDATE boutique.produits SET prix = 0 WHERE id_produit = 1
+*
+ERROR at line 1:
+ORA-02290: check constraint (BOUTIQUE.SYS_C007979) violated 
+
+
+SQL> UPDATE boutique.commandes SET statut = 'X' WHERE id_commande = 1;
+UPDATE boutique.commandes SET statut = 'X' WHERE id_commande = 1
+*
+ERROR at line 1:
+ORA-02290: check constraint (BOUTIQUE.SYS_C007986) violated 
+
+
+SQL> UPDATE boutique.clients SET email = 'client2@exemple.ma' WHERE id_client = 1;
+UPDATE boutique.clients SET email = 'client2@exemple.ma' WHERE id_client = 1
+*
+ERROR at line 1:
+ORA-00001: unique constraint (BOUTIQUE.SYS_C007971) violated 
+
+
+SQL> UPDATE boutique.commandes SET id_client = 999999 WHERE id_commande = 1;
+UPDATE boutique.commandes SET id_client = 999999 WHERE id_commande = 1
+*
+ERROR at line 1:
+ORA-02291: integrity constraint (BOUTIQUE.SYS_C007988) violated - parent key 
+not found 
+
+
+SQL> ROLLBACK;
+
+Rollback complete.
+
+SQL> SET ECHO OFF

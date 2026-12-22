@@ -1,0 +1,325 @@
+
+SEGMENT_NAME                                                                                                                             MO           
+-------------------------------------------------------------------------------------------------------------------------------- ----------           
+SYS_C007960                                                                                                                              18           
+LIGNES_COMMANDE                                                                                                                          17           
+IDX_CMD_DATE_STATUT                                                                                                                       8           
+COMMANDES                                                                                                                                 7           
+SYS_C007952                                                                                                                               4           
+CLIENTS                                                                                                                                   2           
+SYS_C007936                                                                                                                               2           
+SYS_C007935                                                                                                                              .4           
+PRODUITS                                                                                                                                 .3           
+SYS_C007945                                                                                                                              .1           
+SYS_C007938                                                                                                                              .1           
+SYS_C007939                                                                                                                              .1           
+CATEGORIES                                                                                                                               .1           
+
+13 rows selected.
+
+DROP INDEX idx_cmd_client_date
+           *
+ERROR at line 1:
+ORA-01418: specified index does not exist 
+
+
+
+Index dropped.
+
+CONFIG A : sans index
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.22
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.07
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.04
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.06
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.07
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.07
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.09
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.13
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.04
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.04
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.04
+
+Rollback complete.
+
+
+Index created.
+
+CONFIG B : index client_date
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.23
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.07
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.10
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.07
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.09
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.06
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.14
+
+Rollback complete.
+
+
+Index created.
+
+CONFIG C : les deux index
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.39
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.08
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.10
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.14
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.14
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.08
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.05
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.08
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.04
+
+Rollback complete.
+
+
+1 row created.
+
+LOT COMMANDES
+
+10000 rows created.
+
+Elapsed: 00:00:00.10
+LOT LIGNES
+
+10000 rows created.
+
+Elapsed: 00:00:00.09
+
+Rollback complete.
+

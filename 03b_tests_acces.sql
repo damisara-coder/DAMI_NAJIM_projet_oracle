@@ -3,7 +3,7 @@ WHENEVER SQLERROR CONTINUE
 SPOOL resultats/tests_acces.log
 SET ECHO ON
 
-CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/freepdb1
+CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/&pdb
 VARIABLE v_id NUMBER
 -- AUTORISE
 INSERT INTO boutique.commandes (id_client,date_commande,statut)
@@ -16,7 +16,7 @@ UPDATE boutique.produits SET prix=1 WHERE id_produit=1;
 DELETE FROM boutique.commandes WHERE id_commande=1;
 CREATE TABLE interdit (x NUMBER);
 
-CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/freepdb1
+CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/&pdb
 -- AUTORISE
 SELECT COUNT(1) FROM boutique.v_ventes;
 -- REFUSE
@@ -26,5 +26,5 @@ DELETE FROM boutique.v_commandes;
 SPOOL OFF
 
 CONNECT / AS SYSDBA
-ALTER SESSION SET CONTAINER = FREEPDB1;
+ALTER SESSION SET CONTAINER = &pdb;
 SHOW CON_NAME
