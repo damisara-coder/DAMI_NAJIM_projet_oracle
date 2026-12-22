@@ -48,9 +48,9 @@ Connected.
 SQL> -- AUTORISE
 SQL> SELECT COUNT(1) FROM boutique.v_ventes;
 
-                 COUNT(1)                                                                                                                             
--------------------------                                                                                                                             
-                   699322                                                                                                                             
+  COUNT(1)                                                                      
+----------                                                                      
+    699322                                                                      
 
 SQL> -- REFUSE
 SQL> SELECT id_client, nom FROM boutique.clients;

@@ -6,4 +6,5 @@ ALTER SESSION SET CONTAINER = &pdb;
 @01_schema.sql
 @02_chargement.sql
 @03_acces.sql
+@06_optimisation.sql
 @03b_tests_acces.sql
