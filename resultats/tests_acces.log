@@ -1,5 +1,6 @@
 SQL> 
-SQL> CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/freepdb1
+SQL> CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/&pdb
+Enter value for pdb: FREEPDB1
 Connected.
 SQL> VARIABLE v_id NUMBER
 SQL> -- AUTORISE
@@ -46,14 +47,15 @@ Help: https://docs.oracle.com/error-help/db/ora-01031/
 
 
 SQL> 
-SQL> CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/freepdb1
+SQL> CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/&pdb
+Enter value for pdb: FREEPDB1
 Connected.
 SQL> -- AUTORISE
 SQL> SELECT COUNT(1) FROM boutique.v_ventes;
 
-  COUNT(1)                                                                                                                                            
-----------                                                                                                                                            
-         1                                                                                                                                            
+  COUNT(1)                                                                      
+----------                                                                      
+    699322                                                                      
 
 SQL> -- REFUSE
 SQL> SELECT id_client, nom FROM boutique.clients;

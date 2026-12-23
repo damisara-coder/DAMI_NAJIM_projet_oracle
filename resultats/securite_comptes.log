@@ -1,31 +1,51 @@
+SQL> -- Compte de gestion aux droits étendus, utilisé pour rejouer l'incident et auditer ses actions
+SQL> CREATE USER tp_gestion IDENTIFIED BY "TpGestion2026";
+CREATE USER tp_gestion IDENTIFIED BY "TpGestion2026"
+            *
+ERROR at line 1:
+ORA-01920: user name 'TP_GESTION' conflicts with another user or role name 
+Help: https://docs.oracle.com/error-help/db/ora-01920/ 
 
-User created.
 
-
-Grant succeeded.
-
-
-Grant succeeded.
-
-
-Grant succeeded.
-
+SQL> GRANT CREATE SESSION TO tp_gestion;
 
 Grant succeeded.
 
+SQL> GRANT SELECT, INSERT, UPDATE, DELETE ON boutique.commandes TO tp_gestion;
 
-Profile created.
+Grant succeeded.
 
+SQL> GRANT SELECT, INSERT, UPDATE, DELETE ON boutique.lignes_commande TO tp_gestion;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, UPDATE ON boutique.produits TO tp_gestion;
+
+Grant succeeded.
+
+SQL> CREATE PROFILE profil_appli LIMIT FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1/24 PASSWORD_LIFE_TIME 90 PASSWORD_GRACE_TIME 7 PASSWORD_VERIFY_FUNCTION ora12c_verify_function;
+CREATE PROFILE profil_appli LIMIT FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1/24 PASSWORD_LIFE_TIME 90 PASSWORD_GRACE_TIME 7 PASSWORD_VERIFY_FUNCTION ora12c_verify_function
+*
+ERROR at line 1:
+ORA-02379: profile PROFIL_APPLI already exists 
+Help: https://docs.oracle.com/error-help/db/ora-02379/ 
+
+
+SQL> ALTER USER test_operateur PROFILE profil_appli;
 
 User altered.
 
+SQL> ALTER USER test_reporting PROFILE profil_appli;
 
 User altered.
 
+SQL> ALTER USER tp_gestion PROFILE profil_appli;
 
 User altered.
 
+SQL> PROMPT --- Limites du profil
 --- Limites du profil
+SQL> SELECT resource_name, limit FROM dba_profiles WHERE profile = 'PROFIL_APPLI' AND resource_name IN ('FAILED_LOGIN_ATTEMPTS','PASSWORD_LOCK_TIME','PASSWORD_LIFE_TIME','PASSWORD_GRACE_TIME','PASSWORD_VERIFY_FUNCTION') ORDER BY resource_name;
 
 RESOURCE_NAME                LIMIT                                                                                                                    
 ---------------------------- ------------------------------                                                                                           
@@ -35,7 +55,9 @@ PASSWORD_LIFE_TIME           90
 PASSWORD_LOCK_TIME           .0416                                                                                                                    
 PASSWORD_VERIFY_FUNCTION     ORA12C_VERIFY_FUNCTION                                                                                                   
 
+SQL> PROMPT --- Comptes du projet
 --- Comptes du projet
+SQL> SELECT username, profile, account_status FROM dba_users WHERE username IN ('BOUTIQUE','TEST_OPERATEUR','TEST_REPORTING','TP_GESTION') ORDER BY username;
 
 USERNAME             PROFILE         ACCOUNT_STATUS                                                                                                   
 -------------------- --------------- --------------------                                                                                             
@@ -44,13 +66,17 @@ TEST_OPERATEUR       PROFIL_APPLI    OPEN
 TEST_REPORTING       PROFIL_APPLI    OPEN                                                                                                             
 TP_GESTION           PROFIL_APPLI    OPEN                                                                                                             
 
+SQL> PROMPT --- Proprietaire sans authentification
 --- Proprietaire sans authentification
+SQL> SELECT username, authentication_type, account_status FROM dba_users WHERE username = 'BOUTIQUE';
 
 USERNAME             AUTHENTICATI ACCOUNT_STATUS                                                                                                      
 -------------------- ------------ --------------------                                                                                                
 BOUTIQUE             NONE         OPEN                                                                                                                
 
+SQL> PROMPT --- Comptes ouverts (hors comptes Oracle)
 --- Comptes ouverts (hors comptes Oracle)
+SQL> SELECT username, account_status, profile FROM dba_users WHERE oracle_maintained = 'N' AND account_status = 'OPEN' ORDER BY username;
 
 USERNAME             ACCOUNT_STATUS       PROFILE                                                                                                     
 -------------------- -------------------- ---------------                                                                                             
@@ -75,11 +101,15 @@ TP_RMAN              OPEN                 DEFAULT
 
 18 rows selected.
 
+SQL> PROMPT --- Privileges de PUBLIC sur les objets BOUTIQUE
 --- Privileges de PUBLIC sur les objets BOUTIQUE
+SQL> SELECT grantee, table_name, privilege FROM dba_tab_privs WHERE grantee = 'PUBLIC' AND owner = 'BOUTIQUE';
 
 no rows selected
 
+SQL> PROMPT --- Privileges systeme des roles et du compte de gestion
 --- Privileges systeme des roles et du compte de gestion
+SQL> SELECT grantee, privilege FROM dba_sys_privs WHERE grantee IN ('ROLE_OPERATEUR','ROLE_REPORTING','TP_GESTION') ORDER BY grantee;
 
 GRANTEE            PRIVILEGE                                                                                                                          
 ------------------ -------------------------                                                                                                          
@@ -87,3 +117,4 @@ ROLE_OPERATEUR     CREATE SESSION
 ROLE_REPORTING     CREATE SESSION                                                                                                                     
 TP_GESTION         CREATE SESSION                                                                                                                     
 
+SQL> SPOOL OFF

@@ -14,16 +14,16 @@ Commit complete.
 
 SQL> SELECT COUNT(1) AS commandes_avant_incident FROM boutique.commandes;
 
- COMMANDES_AVANT_INCIDENT                                                                                                                             
--------------------------                                                                                                                             
-                   200005                                                                                                                             
+COMMANDES_AVANT_INCIDENT                                                                                                                              
+------------------------                                                                                                                              
+                  200005                                                                                                                              
 
 SQL> COLUMN t1 NEW_VALUE t1_val
 SQL> SELECT TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS') AS t1 FROM dual;
 
 T1                                                                                                                                                    
 -------------------                                                                                                                                   
-2026-12-23 02:35:24                                                                                                                                   
+2026-12-23 03:06:00                                                                                                                                   
 
 SQL> DELETE FROM boutique.lignes_commande WHERE id_commande IN (SELECT id_commande FROM boutique.commandes WHERE date_commande >= TRUNC(SYSDATE,'MM') AND date_commande < ADD_MONTHS(TRUNC(SYSDATE,'MM'),1));
 
@@ -56,9 +56,9 @@ Commit complete.
 
 SQL> SELECT COUNT(1) AS commandes_apres_incident FROM boutique.commandes;
 
- COMMANDES_APRES_INCIDENT                                                                                                                             
--------------------------                                                                                                                             
-                   200000                                                                                                                             
+COMMANDES_APRES_INCIDENT                                                                                                                              
+------------------------                                                                                                                              
+                  200000                                                                                                                              
 
 SQL> CONNECT / AS SYSDBA
 Connected.

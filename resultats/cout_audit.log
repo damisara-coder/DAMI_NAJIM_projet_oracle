@@ -1,8 +1,12 @@
 SQL> CREATE AUDIT POLICY pol_insert_lignes ACTIONS INSERT ON boutique.lignes_commande;
+CREATE AUDIT POLICY pol_insert_lignes ACTIONS INSERT ON boutique.lignes_commande
+                                                                 *
+ERROR at line 1:
+ORA-46358: Audit policy POL_INSERT_LIGNES already exists. 
+Help: https://docs.oracle.com/error-help/db/ora-46358/ 
 
-Audit policy created.
 
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.03
 SQL> AUDIT POLICY pol_insert_lignes;
 
 Audit succeeded.
@@ -11,9 +15,9 @@ Elapsed: 00:00:00.01
 SQL> COLUMN avant NEW_VALUE v_avant
 SQL> SELECT COUNT(1) AS avant FROM unified_audit_trail WHERE action_name = 'INSERT' AND object_name = 'LIGNES_COMMANDE';
 
-                    AVANT                                                                                                                                                                                                   
--------------------------                                                                                                                                                                                                   
-                        0                                                                                                                                                                                                   
+     AVANT                                                                                                                                                                                                                  
+----------                                                                                                                                                                                                                  
+     10001                                                                                                                                                                                                                  
 
 Elapsed: 00:00:00.05
 SQL> CONNECT tp_gestion/"TpGestion2026"@//localhost:1521/freepdb1
@@ -22,14 +26,14 @@ SQL> INSERT INTO boutique.commandes (id_client, date_commande, statut) SELECT 1,
 
 10000 rows created.
 
-Elapsed: 00:00:00.06
+Elapsed: 00:00:00.14
 SQL> PROMPT --- (a) 10 000 lignes en UNE seule instruction
 --- (a) 10 000 lignes en UNE seule instruction
 SQL> INSERT INTO boutique.lignes_commande (id_commande, id_produit, quantite, prix_unitaire) SELECT id_commande, 1, 1, 200 FROM boutique.commandes WHERE date_commande = DATE '2026-01-15';
 
 10000 rows created.
 
-Elapsed: 00:00:00.06
+Elapsed: 00:00:00.20
 SQL> PROMPT --- (b) 10 000 lignes, une instruction par ligne
 --- (b) 10 000 lignes, une instruction par ligne
 SQL> BEGIN FOR r IN (SELECT id_commande FROM boutique.commandes WHERE date_commande = DATE '2026-01-15') LOOP INSERT INTO boutique.lignes_commande (id_commande, id_produit, quantite, prix_unitaire) VALUES (r.id_commande, 2, 1, 100); END LOOP; END;
@@ -37,32 +41,32 @@ SQL> BEGIN FOR r IN (SELECT id_commande FROM boutique.commandes WHERE date_comma
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:03.74
+Elapsed: 00:00:04.70
 SQL> ROLLBACK;
 
 Rollback complete.
 
-Elapsed: 00:00:00.20
+Elapsed: 00:00:00.09
 SQL> CONNECT / AS SYSDBA
 Connected.
 SQL> ALTER SESSION SET CONTAINER = FREEPDB1;
 
 Session altered.
 
-Elapsed: 00:00:00.02
+Elapsed: 00:00:00.00
 SQL> NOAUDIT POLICY pol_insert_lignes;
 
 Noaudit succeeded.
 
-Elapsed: 00:00:00.04
+Elapsed: 00:00:00.03
 SQL> HOST sleep 60
 
 SQL> SELECT COUNT(1) - &v_avant AS traces_produites FROM unified_audit_trail WHERE action_name = 'INSERT' AND object_name = 'LIGNES_COMMANDE';
 
-         TRACES_PRODUITES                                                                                                                                                                                                   
--------------------------                                                                                                                                                                                                   
-                    10001                                                                                                                                                                                                   
+TRACES_PRODUITES                                                                                                                                                                                                            
+----------------                                                                                                                                                                                                            
+           10001                                                                                                                                                                                                            
 
-Elapsed: 00:00:00.17
+Elapsed: 00:00:00.53
 SQL> SET TIMING OFF
 SQL> SPOOL OFF
