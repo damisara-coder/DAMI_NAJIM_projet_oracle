@@ -1,34 +1,40 @@
+SQL> PROMPT === Stockage : &1 ===
 === Stockage : apres_chargement ===
+SQL> SELECT segment_name, segment_type, ROUND(bytes/1024/1024,2) AS mo FROM dba_segments WHERE owner = 'BOUTIQUE' ORDER BY bytes DESC;
 
 SEGMENT_NAME                   SEGMENT_TYPE                           MO                                                                              
 ------------------------------ --------------- -------------------------                                                                              
-SYS_C008770                    INDEX                                  20                                                                              
+SYS_C008916                    INDEX                                  19                                                                              
 LIGNES_COMMANDE                TABLE                                  17                                                                              
 COMMANDES                      TABLE                                   7                                                                              
-SYS_C008769                    INDEX                                   4                                                                              
+SYS_C008908                    INDEX                                   4                                                                              
 CLIENTS                        TABLE                                   2                                                                              
-SYS_C008774                    INDEX                                   2                                                                              
-SYS_C008773                    INDEX                                 .44                                                                              
+SYS_C008892                    INDEX                                   2                                                                              
+SYS_C008891                    INDEX                                 .44                                                                              
 PRODUITS                       TABLE                                 .25                                                                              
-SYS_C008766                    INDEX                                 .13                                                                              
+SYS_C008901                    INDEX                                 .13                                                                              
+SYS_C008894                    INDEX                                 .06                                                                              
+SYS_C008895                    INDEX                                 .06                                                                              
 CATEGORIES                     TABLE                                 .06                                                                              
-SYS_C008764                    INDEX                                 .06                                                                              
-SYS_C008765                    INDEX                                 .06                                                                              
 
 12 rows selected.
 
+SQL> SELECT ROUND(SUM(bytes)/1024/1024,2) AS total_mo FROM dba_segments WHERE owner = 'BOUTIQUE';
 
                  TOTAL_MO                                                                                                                             
 -------------------------                                                                                                                             
-                       53                                                                                                                             
+                       52                                                                                                                             
 
+SQL> SELECT tablespace_name, ROUND(SUM(bytes)/1024/1024,1) AS taille_fichiers_mo FROM dba_data_files WHERE tablespace_name = 'BOUTIQUE_DATA' GROUP BY tablespace_name;
 
 TABLESPACE_NAME             TAILLE_FICHIERS_MO                                                                                                        
 -------------------- -------------------------                                                                                                        
 BOUTIQUE_DATA                              500                                                                                                        
 
+SQL> SELECT username, tablespace_name, ROUND(bytes/1024/1024,2) AS utilise_mo, max_bytes FROM dba_ts_quotas WHERE username = 'BOUTIQUE';
 
 USERNAME        TABLESPACE_NAME                     UTILISE_MO                 MAX_BYTES                                                              
 --------------- -------------------- ------------------------- -------------------------                                                              
-BOUTIQUE        BOUTIQUE_DATA                               53                3221225472                                                              
+BOUTIQUE        BOUTIQUE_DATA                               52                3221225472                                                              
 
+SQL> SPOOL OFF

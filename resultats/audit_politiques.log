@@ -1,26 +1,14 @@
 SQL> CREATE AUDIT POLICY pol_suppressions ACTIONS DELETE ON boutique.commandes, DELETE ON boutique.lignes_commande;
-CREATE AUDIT POLICY pol_suppressions ACTIONS DELETE ON boutique.commandes, DELETE ON boutique.lignes_commande
-                                                                *
-ERROR at line 1:
-ORA-46358: Audit policy POL_SUPPRESSIONS already exists. 
-Help: https://docs.oracle.com/error-help/db/ora-46358/ 
 
+Audit policy created.
 
 SQL> CREATE AUDIT POLICY pol_prix ACTIONS UPDATE ON boutique.produits;
-CREATE AUDIT POLICY pol_prix ACTIONS UPDATE ON boutique.produits
-                                                        *
-ERROR at line 1:
-ORA-46358: Audit policy POL_PRIX already exists. 
-Help: https://docs.oracle.com/error-help/db/ora-46358/ 
 
+Audit policy created.
 
 SQL> CREATE AUDIT POLICY pol_echecs_connexion ACTIONS LOGON;
-CREATE AUDIT POLICY pol_echecs_connexion ACTIONS LOGON
-*
-ERROR at line 1:
-ORA-46358: Audit policy POL_ECHECS_CONNEXION already exists. 
-Help: https://docs.oracle.com/error-help/db/ora-46358/ 
 
+Audit policy created.
 
 SQL> AUDIT POLICY pol_suppressions;
 

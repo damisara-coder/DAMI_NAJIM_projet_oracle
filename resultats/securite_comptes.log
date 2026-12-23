@@ -1,11 +1,7 @@
 SQL> -- Compte de gestion aux droits étendus, utilisé pour rejouer l'incident et auditer ses actions
 SQL> CREATE USER tp_gestion IDENTIFIED BY "TpGestion2026";
-CREATE USER tp_gestion IDENTIFIED BY "TpGestion2026"
-            *
-ERROR at line 1:
-ORA-01920: user name 'TP_GESTION' conflicts with another user or role name 
-Help: https://docs.oracle.com/error-help/db/ora-01920/ 
 
+User created.
 
 SQL> GRANT CREATE SESSION TO tp_gestion;
 
@@ -24,12 +20,8 @@ SQL> GRANT SELECT, UPDATE ON boutique.produits TO tp_gestion;
 Grant succeeded.
 
 SQL> CREATE PROFILE profil_appli LIMIT FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1/24 PASSWORD_LIFE_TIME 90 PASSWORD_GRACE_TIME 7 PASSWORD_VERIFY_FUNCTION ora12c_verify_function;
-CREATE PROFILE profil_appli LIMIT FAILED_LOGIN_ATTEMPTS 5 PASSWORD_LOCK_TIME 1/24 PASSWORD_LIFE_TIME 90 PASSWORD_GRACE_TIME 7 PASSWORD_VERIFY_FUNCTION ora12c_verify_function
-*
-ERROR at line 1:
-ORA-02379: profile PROFIL_APPLI already exists 
-Help: https://docs.oracle.com/error-help/db/ora-02379/ 
 
+Profile created.
 
 SQL> ALTER USER test_operateur PROFILE profil_appli;
 

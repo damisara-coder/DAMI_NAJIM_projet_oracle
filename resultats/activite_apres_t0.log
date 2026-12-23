@@ -1,14 +1,19 @@
+SQL> INSERT INTO boutique.commandes (id_client, date_commande, statut) SELECT 1, SYSDATE, 'PAYEE' FROM dual CONNECT BY LEVEL <= 5;
 
 5 rows created.
 
+SQL> INSERT INTO boutique.lignes_commande (id_commande, id_produit, quantite, prix_unitaire) SELECT id_commande, 1, 1, 200 FROM boutique.commandes WHERE id_commande NOT IN (SELECT id_commande FROM boutique.lignes_commande);
 
 5 rows created.
 
+SQL> COMMIT;
 
 Commit complete.
 
+SQL> SELECT COUNT(1) AS commandes_apres_activite FROM boutique.commandes;
 
  COMMANDES_APRES_ACTIVITE                                                                                                                             
 -------------------------                                                                                                                             
                    200005                                                                                                                             
 
+SQL> SPOOL OFF
