@@ -1,24 +1,33 @@
+SQL> COLUMN t1 NEW_VALUE t1_val
+SQL> SELECT TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS') AS t1 FROM dual;
 
 T1                                                                                                                                                    
 -------------------                                                                                                                                   
-2026-12-23 02:11:32                                                                                                                                   
+2026-12-23 04:26:29                                                                                                                                   
 
+SQL> DELETE FROM boutique.lignes_commande WHERE id_commande IN (SELECT id_commande FROM boutique.commandes WHERE date_commande >= TO_DATE('&1','YYYY-MM-DD') AND date_commande < TO_DATE('&2','YYYY-MM-DD'));
 
 22909 rows deleted.
 
+SQL> DELETE FROM boutique.commandes WHERE date_commande >= TO_DATE('&1','YYYY-MM-DD') AND date_commande < TO_DATE('&2','YYYY-MM-DD');
 
 6569 rows deleted.
 
+SQL> COMMIT;
 
 Commit complete.
 
+SQL> SELECT COUNT(1) AS commandes_apres_incident FROM boutique.commandes;
 
  COMMANDES_APRES_INCIDENT                                                                                                                             
 -------------------------                                                                                                                             
                    193436                                                                                                                             
 
+SQL> -- Requête dans le passé (undo) : prouve que les lignes supprimées étaient encore lisibles
+SQL> SELECT COUNT(1) AS commandes_juste_avant_incident FROM boutique.commandes AS OF TIMESTAMP TO_TIMESTAMP('&t1_val','YYYY-MM-DD HH24:MI:SS');
 
 COMMANDES_JUSTE_AVANT_INCIDENT                                                                                                                        
 ------------------------------                                                                                                                        
                         200005                                                                                                                        
 
+SQL> SPOOL OFF

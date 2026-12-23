@@ -1,10 +1,13 @@
+SQL> SELECT (TO_TIMESTAMP('&v_fin','YYYY-MM-DD HH24:MI:SS') - TO_TIMESTAMP('&v_debut','YYYY-MM-DD HH24:MI:SS')) AS rto FROM dual;
 
 RTO                                                                                                                                                   
 ---------------------------------------------------------------------------                                                                           
-+000000000 00:01:24.000000000                                                                                                                         
++000000000 00:00:38.000000000                                                                                                                         
 
+SQL> SELECT (TO_TIMESTAMP('&t1_val','YYYY-MM-DD HH24:MI:SS') - TO_TIMESTAMP('&v_t0','YYYY-MM-DD HH24:MI:SS')) AS fenetre_rpo_t0_a_t1 FROM dual;
 
 FENETRE_RPO_T0_A_T1                                                                                                                                   
 ---------------------------------------------------------------------------                                                                           
-+000000000 00:01:21.000000000                                                                                                                         
++000000000 00:00:59.000000000                                                                                                                         
 
+SQL> SPOOL OFF

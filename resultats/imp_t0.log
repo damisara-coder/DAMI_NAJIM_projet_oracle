@@ -1,5 +1,5 @@
 ;;; 
-Import: Release 23.26.3.0.0 - Production on Wed Dec 23 02:11:59 2026
+Import: Release 23.26.3.0.0 - Production on Wed Dec 23 04:26:34 2026
 Version 23.26.3.0.0
 
 Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
@@ -22,8 +22,9 @@ Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
 Processing object type SCHEMA_EXPORT/TABLE/IDENTITY_COLUMN
 Processing object type SCHEMA_EXPORT/VIEW/VIEW
 Processing object type SCHEMA_EXPORT/VIEW/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
 Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
 Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
 Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
 Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
-Job "TP_BACKUP"."SYS_IMPORT_SCHEMA_01" successfully completed at Wed Dec 23 02:12:59 2026 elapsed 0 00:00:48
+Job "TP_BACKUP"."SYS_IMPORT_SCHEMA_01" successfully completed at Wed Dec 23 04:27:02 2026 elapsed 0 00:00:26

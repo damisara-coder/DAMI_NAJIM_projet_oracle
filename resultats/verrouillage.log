@@ -46,7 +46,7 @@ SQL> SELECT username, account_status, TO_CHAR(lock_date,'YYYY-MM-DD HH24:MI:SS')
 
 USERNAME             ACCOUNT_STATUS       VERROUILLE_LE                                                                                               
 -------------------- -------------------- -------------------                                                                                         
-TEST_REPORTING       LOCKED(TIMED)        2026-12-23 03:05:58                                                                                         
+TEST_REPORTING       LOCKED(TIMED)        2026-12-23 04:27:13                                                                                         
 
 SQL> ALTER USER test_reporting ACCOUNT UNLOCK;
 
@@ -62,9 +62,9 @@ SQL> CONNECT test_reporting/"Repo#Projet2026"@//localhost:1521/freepdb1
 Connected.
 SQL> SELECT COUNT(1) FROM boutique.v_ventes;
 
-  COUNT(1)                                                                                                                                            
-----------                                                                                                                                            
-    699322                                                                                                                                            
+                 COUNT(1)                                                                                                                             
+-------------------------                                                                                                                             
+                   699322                                                                                                                             
 
 SQL> CONNECT / AS SYSDBA
 Connected.

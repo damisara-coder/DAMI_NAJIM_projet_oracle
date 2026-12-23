@@ -37,58 +37,88 @@ HEURE               DBUSERNAME   OS_USERNAME  USERHOST                 CLIENT_PR
 2026-12-23 03:06:01 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca UPDATE   PRODUITS         UPDATE boutique.produits SET prix = prix - 1 WHERE id_produit = 1                                   
                                                                        ldomain (TNS V1-V3)                                                                                                                                  
                                                                                                                                                                                                                             
+2026-12-23 04:27:14 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca DELETE   LIGNES_COMMANDE  DELETE FROM boutique.lignes_commande WHERE id_commande IN (SELECT id_commande FR                    
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 04:27:14 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca DELETE   COMMANDES        DELETE FROM boutique.commandes WHERE date_commande >= TRUNC(SYSDATE,'MM') AND da                    
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 04:27:14 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca UPDATE   PRODUITS         UPDATE boutique.produits SET prix = prix + 1 WHERE id_produit = 1                                   
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 04:27:14 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca UPDATE   PRODUITS         UPDATE boutique.produits SET prix = prix - 1 WHERE id_produit = 1                                   
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
 
-11 rows selected.
+15 rows selected.
 
 SQL> PROMPT --- Echecs de connexion
 --- Echecs de connexion
 SQL> SELECT TO_CHAR(event_timestamp,'YYYY-MM-DD HH24:MI:SS') AS heure, dbusername, userhost, return_code FROM unified_audit_trail WHERE action_name = 'LOGON' AND return_code <> 0 ORDER BY event_timestamp;
 
-HEURE               DBUSERNAME   USERHOST                 RETURN_CODE                                                                                                                                                       
-------------------- ------------ ------------------------ -----------                                                                                                                                                       
-2026-10-12 12:54:48 BOB          localhost.localdomain          28000                                                                                                                                                       
-2026-10-12 13:31:30 BOB          localhost.localdomain          28000                                                                                                                                                       
-2026-10-21 11:43:54 TP_AUDIT     localhost.localdomain           1017                                                                                                                                                       
-2026-12-23 00:34:25 TP_BACKUP    localhost.localdomain           1017                                                                                                                                                       
-2026-12-23 00:34:58 TP_BACKUP    localhost.localdomain           1017                                                                                                                                                       
-2026-12-23 02:35:19 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+HEURE               DBUSERNAME   USERHOST                               RETURN_CODE                                                                                                                                         
+------------------- ------------ ------------------------ -------------------------                                                                                                                                         
+2026-10-12 12:54:48 BOB          localhost.localdomain                        28000                                                                                                                                         
+2026-10-12 13:31:30 BOB          localhost.localdomain                        28000                                                                                                                                         
+2026-10-21 11:43:54 TP_AUDIT     localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 00:34:25 TP_BACKUP    localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 00:34:58 TP_BACKUP    localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 02:35:19 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 02:35:20 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 02:35:20 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 02:35:21 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 02:35:21 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 02:35:22 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 02:35:22 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain          28000                                                                                                                                                       
+2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain                        28000                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:54 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 03:05:54 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:55 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 03:05:55 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:56 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 03:05:56 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:57 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 03:05:57 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:58 TEST_REPORTI localhost.localdomain           1017                                                                                                                                                       
+2026-12-23 03:05:58 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
-2026-12-23 03:05:58 TEST_REPORTI localhost.localdomain          28000                                                                                                                                                       
+2026-12-23 03:05:58 TEST_REPORTI localhost.localdomain                        28000                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:09 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:10 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:11 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:12 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:13 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 04:27:13 TEST_REPORTI localhost.localdomain                        28000                                                                                                                                         
                     NG                                                                                                                                                                                                      
                                                                                                                                                                                                                             
 
-17 rows selected.
+23 rows selected.
 
 SQL> PROMPT --- Reparation fine : reinsertion depuis l'etat de T1 (undo), sans restaurer tout le schema
 --- Reparation fine : reinsertion depuis l'etat de T1 (undo), sans restaurer tout le schema
@@ -112,8 +142,8 @@ COMMANDES_APRES_REPARATION
 
 SQL> SELECT COUNT(1) AS lignes_apres_reparation FROM boutique.lignes_commande;
 
-LIGNES_APRES_REPARATION                                                                                                                                                                                                     
------------------------                                                                                                                                                                                                     
-                 699322                                                                                                                                                                                                     
+  LIGNES_APRES_REPARATION                                                                                                                                                                                                   
+-------------------------                                                                                                                                                                                                   
+                   699322                                                                                                                                                                                                   
 
 SQL> SPOOL OFF
