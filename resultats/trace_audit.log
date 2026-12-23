@@ -1,0 +1,78 @@
+SQL> PROMPT --- Qui a supprime ou modifie quoi
+--- Qui a supprime ou modifie quoi
+SQL> SELECT TO_CHAR(event_timestamp,'YYYY-MM-DD HH24:MI:SS') AS heure, dbusername, os_username, userhost, client_program_name, action_name, object_name, sql_text FROM unified_audit_trail WHERE object_schema = 'BOUTIQUE' AND action_name IN ('DELETE','UPDATE') ORDER BY event_timestamp;
+
+HEURE               DBUSERNAME   OS_USERNAME  USERHOST                 CLIENT_PROGRAM_NAME    ACTION_N OBJECT_NAME      SQL_TEXT                                                                                            
+------------------- ------------ ------------ ------------------------ ---------------------- -------- ---------------- --------------------------------------------------------------------------------                    
+2026-12-23 02:35:24 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca DELETE   LIGNES_COMMANDE  DELETE FROM boutique.lignes_commande WHERE id_commande IN (SELECT id_commande FR                    
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 02:35:24 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca DELETE   COMMANDES        DELETE FROM boutique.commandes WHERE date_commande >= TRUNC(SYSDATE,'MM') AND da                    
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 02:35:24 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca UPDATE   PRODUITS         UPDATE boutique.produits SET prix = prix + 1 WHERE id_produit = 1                                   
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+2026-12-23 02:35:24 TP_GESTION   oracle       localhost.localdomain    sqlplus@localhost.loca UPDATE   PRODUITS         UPDATE boutique.produits SET prix = prix - 1 WHERE id_produit = 1                                   
+                                                                       ldomain (TNS V1-V3)                                                                                                                                  
+                                                                                                                                                                                                                            
+
+SQL> PROMPT --- Echecs de connexion
+--- Echecs de connexion
+SQL> SELECT TO_CHAR(event_timestamp,'YYYY-MM-DD HH24:MI:SS') AS heure, dbusername, userhost, return_code FROM unified_audit_trail WHERE action_name = 'LOGON' AND return_code <> 0 ORDER BY event_timestamp;
+
+HEURE               DBUSERNAME   USERHOST                               RETURN_CODE                                                                                                                                         
+------------------- ------------ ------------------------ -------------------------                                                                                                                                         
+2026-10-12 12:54:48 BOB          localhost.localdomain                        28000                                                                                                                                         
+2026-10-12 13:31:30 BOB          localhost.localdomain                        28000                                                                                                                                         
+2026-10-21 11:43:54 TP_AUDIT     localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 00:34:25 TP_BACKUP    localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 00:34:58 TP_BACKUP    localhost.localdomain                         1017                                                                                                                                         
+2026-12-23 02:35:19 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 02:35:20 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 02:35:21 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 02:35:22 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain                         1017                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+2026-12-23 02:35:23 TEST_REPORTI localhost.localdomain                        28000                                                                                                                                         
+                    NG                                                                                                                                                                                                      
+                                                                                                                                                                                                                            
+
+11 rows selected.
+
+SQL> PROMPT --- Reparation fine : reinsertion depuis l'etat de T1 (undo), sans restaurer tout le schema
+--- Reparation fine : reinsertion depuis l'etat de T1 (undo), sans restaurer tout le schema
+SQL> INSERT INTO boutique.commandes (id_commande, id_client, date_commande, statut) SELECT id_commande, id_client, date_commande, statut FROM boutique.commandes AS OF TIMESTAMP TO_TIMESTAMP('&t1_val','YYYY-MM-DD HH24:MI:SS') WHERE id_commande NOT IN (SELECT id_commande FROM boutique.commandes);
+
+0 rows created.
+
+SQL> INSERT INTO boutique.lignes_commande (id_commande, id_produit, quantite, prix_unitaire) SELECT id_commande, id_produit, quantite, prix_unitaire FROM boutique.lignes_commande AS OF TIMESTAMP TO_TIMESTAMP('&t1_val','YYYY-MM-DD HH24:MI:SS') WHERE (id_commande, id_produit) NOT IN (SELECT id_commande, id_produit FROM boutique.lignes_commande);
+
+0 rows created.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> SELECT COUNT(1) AS commandes_apres_reparation FROM boutique.commandes;
+
+COMMANDES_APRES_REPARATION                                                                                                                                                                                                  
+--------------------------                                                                                                                                                                                                  
+                    200000                                                                                                                                                                                                  
+
+SQL> SELECT COUNT(1) AS lignes_apres_reparation FROM boutique.lignes_commande;
+
+  LIGNES_APRES_REPARATION                                                                                                                                                                                                   
+-------------------------                                                                                                                                                                                                   
+                   699322                                                                                                                                                                                                   
+
+SQL> SPOOL OFF

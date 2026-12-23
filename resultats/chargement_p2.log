@@ -1,0 +1,557 @@
+SQL> 
+SQL> @02_chargement.sql
+SQL> -- 02_chargement.sql : donnees synthetiques reproductibles
+SQL> WHENEVER SQLERROR EXIT FAILURE
+SQL> SET DEFINE ON
+SQL> DEFINE graine	  = 2026
+SQL> DEFINE nb_clients	  = 20000
+SQL> DEFINE nb_categories = 30
+SQL> DEFINE nb_produits   = 5000
+SQL> DEFINE nb_commandes  = 200000
+SQL> ALTER SESSION SET CURRENT_SCHEMA = boutique;
+
+Session altered.
+
+Elapsed: 00:00:00.02
+SQL> 
+SQL> -- Relancable : enfants avant parents
+SQL> DELETE FROM lignes_commande;
+
+1 row deleted.
+
+Elapsed: 00:00:00.02
+SQL> DELETE FROM commandes;
+
+1 row deleted.
+
+Elapsed: 00:00:00.01
+SQL> DELETE FROM produits;
+
+2 rows deleted.
+
+Elapsed: 00:00:00.01
+SQL> DELETE FROM categories;
+
+1 row deleted.
+
+Elapsed: 00:00:00.01
+SQL> DELETE FROM clients;
+
+2 rows deleted.
+
+Elapsed: 00:00:00.00
+SQL> 
+SQL> INSERT INTO categories (id_categorie, libelle)
+  2  SELECT LEVEL, 'Categorie ' || LEVEL FROM dual CONNECT BY LEVEL <= &nb_categories;
+old   2: SELECT LEVEL, 'Categorie ' || LEVEL FROM dual CONNECT BY LEVEL <= &nb_categories
+new   2: SELECT LEVEL, 'Categorie ' || LEVEL FROM dual CONNECT BY LEVEL <= 30
+
+30 rows created.
+
+Elapsed: 00:00:00.02
+SQL> 
+SQL> INSERT INTO clients (id_client, nom, email, telephone, adresse, ville)
+  2  SELECT LEVEL, 'Client ' || LEVEL, 'client' || LEVEL || '@exemple.ma',
+  3  	    '06' || LPAD(LEVEL, 8, '0'), 'Rue ' || LEVEL, 'Ville ' || MOD(LEVEL, 12)
+  4  FROM dual CONNECT BY LEVEL <= &nb_clients;
+old   4: FROM dual CONNECT BY LEVEL <= &nb_clients
+new   4: FROM dual CONNECT BY LEVEL <= 20000
+
+20000 rows created.
+
+Elapsed: 00:00:00.14
+SQL> 
+SQL> INSERT INTO produits (id_produit, id_categorie, nom, prix)
+  2  SELECT LEVEL, MOD(LEVEL - 1, &nb_categories) + 1, 'Produit ' || LEVEL,
+  3  	    (ORA_HASH('prix:' || LEVEL, 199000, &graine) + 1000) / 100
+  4  FROM dual CONNECT BY LEVEL <= &nb_produits;
+old   2: SELECT LEVEL, MOD(LEVEL - 1, &nb_categories) + 1, 'Produit ' || LEVEL,
+new   2: SELECT LEVEL, MOD(LEVEL - 1, 30) + 1, 'Produit ' || LEVEL,
+old   3:        (ORA_HASH('prix:' || LEVEL, 199000, &graine) + 1000) / 100
+new   3:        (ORA_HASH('prix:' || LEVEL, 199000, 2026) + 1000) / 100
+old   4: FROM dual CONNECT BY LEVEL <= &nb_produits
+new   4: FROM dual CONNECT BY LEVEL <= 5000
+
+5000 rows created.
+
+Elapsed: 00:00:00.01
+SQL> 
+SQL> -- 20 % des commandes pour 100 gros clients ; pics en juillet et decembre
+SQL> INSERT INTO commandes (id_commande, id_client, date_commande, statut)
+  2  SELECT n,
+  3    CASE WHEN t < 20 THEN 1 + ORA_HASH('gros:' || n, 99, &graine)
+  4  	    ELSE 101 + ORA_HASH('cli:' || n, &nb_clients - 101, &graine) END,
+  5    CASE WHEN s < 12 THEN ADD_MONTHS(DATE '2024-12-01', 12 * an) + ORA_HASH('jd:' || n, 30, &graine)
+  6  	    WHEN s < 22 THEN ADD_MONTHS(DATE '2024-07-01', 12 * an) + ORA_HASH('jj:' || n, 30, &graine)
+  7  	    ELSE DATE '2024-01-01' + ORA_HASH('j:' || n, 730, &graine) END
+  8  	 + ORA_HASH('sec:' || n, 86399, &graine) / 86400,
+  9    CASE WHEN st < 5  THEN 'ANNULEE'
+ 10  	    WHEN st < 10 THEN 'EN_ATTENTE'
+ 11  	    WHEN st < 25 THEN 'PAYEE'
+ 12  	    WHEN st < 40 THEN 'EXPEDIEE'
+ 13  	    ELSE 'LIVREE' END
+ 14  FROM (SELECT LEVEL n,
+ 15  	     ORA_HASH('type:'	|| LEVEL, 99, &graine) t,
+ 16  	     ORA_HASH('saison:' || LEVEL, 99, &graine) s,
+ 17  	     ORA_HASH('an:'	|| LEVEL, 1,  &graine) an,
+ 18  	     ORA_HASH('statut:' || LEVEL, 99, &graine) st
+ 19  	   FROM dual CONNECT BY LEVEL <= &nb_commandes);
+old   3:   CASE WHEN t < 20 THEN 1 + ORA_HASH('gros:' || n, 99, &graine)
+new   3:   CASE WHEN t < 20 THEN 1 + ORA_HASH('gros:' || n, 99, 2026)
+old   4:        ELSE 101 + ORA_HASH('cli:' || n, &nb_clients - 101, &graine) END,
+new   4:        ELSE 101 + ORA_HASH('cli:' || n, 20000 - 101, 2026) END,
+old   5:   CASE WHEN s < 12 THEN ADD_MONTHS(DATE '2024-12-01', 12 * an) + ORA_HASH('jd:' || n, 30, &graine)
+new   5:   CASE WHEN s < 12 THEN ADD_MONTHS(DATE '2024-12-01', 12 * an) + ORA_HASH('jd:' || n, 30, 2026)
+old   6:        WHEN s < 22 THEN ADD_MONTHS(DATE '2024-07-01', 12 * an) + ORA_HASH('jj:' || n, 30, &graine)
+new   6:        WHEN s < 22 THEN ADD_MONTHS(DATE '2024-07-01', 12 * an) + ORA_HASH('jj:' || n, 30, 2026)
+old   7:        ELSE DATE '2024-01-01' + ORA_HASH('j:' || n, 730, &graine) END
+new   7:        ELSE DATE '2024-01-01' + ORA_HASH('j:' || n, 730, 2026) END
+old   8:     + ORA_HASH('sec:' || n, 86399, &graine) / 86400,
+new   8:     + ORA_HASH('sec:' || n, 86399, 2026) / 86400,
+old  15:         ORA_HASH('type:'   || LEVEL, 99, &graine) t,
+new  15:         ORA_HASH('type:'   || LEVEL, 99, 2026) t,
+old  16:         ORA_HASH('saison:' || LEVEL, 99, &graine) s,
+new  16:         ORA_HASH('saison:' || LEVEL, 99, 2026) s,
+old  17:         ORA_HASH('an:'     || LEVEL, 1,  &graine) an,
+new  17:         ORA_HASH('an:'     || LEVEL, 1,  2026) an,
+old  18:         ORA_HASH('statut:' || LEVEL, 99, &graine) st
+new  18:         ORA_HASH('statut:' || LEVEL, 99, 2026) st
+old  19:       FROM dual CONNECT BY LEVEL <= &nb_commandes)
+new  19:       FROM dual CONNECT BY LEVEL <= 200000)
+
+200000 rows created.
+
+Elapsed: 00:00:00.81
+SQL> 
+SQL> -- 2 a 5 tirages par commande ; 80 % sur les 20 % de produits populaires
+SQL> INSERT INTO lignes_commande (id_commande, id_produit, quantite, prix_unitaire)
+  2  WITH tirage AS (
+  3    SELECT c.id_commande, c.id_commande || ':' || x.k AS cle
+  4    FROM commandes c
+  5    CROSS JOIN (SELECT LEVEL k FROM dual CONNECT BY LEVEL <= 5) x
+  6    WHERE x.k <= 2 + MOD(c.id_commande, 4)),
+  7  choix AS (
+  8    SELECT id_commande,
+  9  	 CASE WHEN ORA_HASH('pop:' || cle, 99, &graine) < 80
+ 10  	   THEN 1 + ORA_HASH('top:' || cle, &nb_produits / 5 - 1, &graine)
+ 11  	   ELSE &nb_produits / 5 + 1
+ 12  		+ ORA_HASH('autre:' || cle, &nb_produits - &nb_produits / 5 - 1, &graine)
+ 13  	 END AS id_produit,
+ 14  	 1 + ORA_HASH('qte:' || cle, 3, &graine) AS quantite
+ 15    FROM tirage)
+ 16  SELECT ch.id_commande, ch.id_produit, SUM(ch.quantite),
+ 17    ROUND(MAX(p.prix) * (90 + ORA_HASH(ch.id_commande || ':' || ch.id_produit, 10, &graine)) / 100, 2)
+ 18  FROM choix ch JOIN produits p ON p.id_produit = ch.id_produit
+ 19  GROUP BY ch.id_commande, ch.id_produit;
+old   9:     CASE WHEN ORA_HASH('pop:' || cle, 99, &graine) < 80
+new   9:     CASE WHEN ORA_HASH('pop:' || cle, 99, 2026) < 80
+old  10:       THEN 1 + ORA_HASH('top:' || cle, &nb_produits / 5 - 1, &graine)
+new  10:       THEN 1 + ORA_HASH('top:' || cle, 5000 / 5 - 1, 2026)
+old  11:       ELSE &nb_produits / 5 + 1
+new  11:       ELSE 5000 / 5 + 1
+old  12:            + ORA_HASH('autre:' || cle, &nb_produits - &nb_produits / 5 - 1, &graine)
+new  12:            + ORA_HASH('autre:' || cle, 5000 - 5000 / 5 - 1, 2026)
+old  14:     1 + ORA_HASH('qte:' || cle, 3, &graine) AS quantite
+new  14:     1 + ORA_HASH('qte:' || cle, 3, 2026) AS quantite
+old  17:   ROUND(MAX(p.prix) * (90 + ORA_HASH(ch.id_commande || ':' || ch.id_produit, 10, &graine)) / 100, 2)
+new  17:   ROUND(MAX(p.prix) * (90 + ORA_HASH(ch.id_commande || ':' || ch.id_produit, 10, 2026)) / 100, 2)
+
+699322 rows created.
+
+Elapsed: 00:00:06.12
+SQL> COMMIT;
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+SQL> 
+SQL> -- Recaler les identites apres les identifiants explicites
+SQL> ALTER TABLE clients   MODIFY id_client   GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
+
+Table altered.
+
+Elapsed: 00:00:01.55
+SQL> ALTER TABLE produits  MODIFY id_produit  GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
+
+Table altered.
+
+Elapsed: 00:00:00.02
+SQL> ALTER TABLE commandes MODIFY id_commande GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
+
+Table altered.
+
+Elapsed: 00:00:00.02
+SQL> EXEC DBMS_STATS.GATHER_SCHEMA_STATS('BOUTIQUE');
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.14
+SQL> ALTER SESSION SET CURRENT_SCHEMA = sys;
+
+Session altered.
+
+Elapsed: 00:00:00.00
+SQL> 
+SQL> SPOOL OFFSELECT 'CLIENTS' AS table_name, COUNT(*) AS total
+SP2-0768: Illegal SPOOL command
+Help: https://docs.oracle.com/error-help/db/sp2-0768/
+Usage: SPOOL { <file> | OFF | OUT }
+where <file> is file_name[.ext] [CRE[ATE]|REP[LACE]|APP[END]]
+SQL> FROM BOUTIQUE.CLIENTS
+SP2-0734: unknown command beginning "FROM BOUTI..." - rest of line ignored.
+Help: https://docs.oracle.com/error-help/db/sp2-0734/
+SQL> UNION ALL
+SP2-0042: unknown command "UNION ALL" - rest of line ignored.
+Help: https://docs.oracle.com/error-help/db/sp2-0042/
+SQL> SELECT 'CATEGORIES', COUNT(*) FROM BOUTIQUE.CATEGORIES
+  2  UNION ALL
+  3  SELECT 'PRODUITS', COUNT(*) FROM BOUTIQUE.PRODUITS
+  4  UNION ALL
+  5  SELECT 'COMMANDES', COUNT(*) FROM BOUTIQUE.COMMANDES
+  6  UNION ALL
+  7  SELECT 'LIGNES_COMMANDE', COUNT(*) FROM BOUTIQUE.LIGNES_COMMANDE;
+
+'CATEGORIES'      COUNT(*)                                                                                                                                                          
+--------------- ----------                                                                                                                                                          
+CATEGORIES              30                                                                                                                                                          
+PRODUITS              5000                                                                                                                                                          
+COMMANDES           200000                                                                                                                                                          
+LIGNES_COMMANDE     699322                                                                                                                                                          
+
+Elapsed: 00:00:00.03
+SQL> SELECT COUNT(*) AS commandes_sans_client
+  2  FROM BOUTIQUE.COMMANDES c
+  3  LEFT JOIN BOUTIQUE.CLIENTS cl
+  4  ON c.id_client = cl.id_client
+  5  WHERE cl.id_client IS NULL;
+
+COMMANDES_SANS_CLIENT                                                                                                                                                               
+---------------------                                                                                                                                                               
+                    0                                                                                                                                                               
+
+Elapsed: 00:00:00.01
+SQL> SELECT COUNT(*) AS lignes_sans_produit
+  2  FROM BOUTIQUE.LIGNES_COMMANDE l
+  3  LEFT JOIN BOUTIQUE.PRODUITS p
+  4  ON l.id_produit = p.id_produit
+  5  WHERE p.id_produit IS NULL;
+
+LIGNES_SANS_PRODUIT                                                                                                                                                                 
+-------------------                                                                                                                                                                 
+                  0                                                                                                                                                                 
+
+Elapsed: 00:00:00.01
+SQL> SELECT COUNT(*) AS lignes_sans_commande
+  2  FROM BOUTIQUE.LIGNES_COMMANDE l
+  3  LEFT JOIN BOUTIQUE.COMMANDES c
+  4  ON l.id_commande = c.id_commande
+  5  WHERE c.id_commande IS NULL;
+
+LIGNES_SANS_COMMANDE                                                                                                                                                                
+--------------------                                                                                                                                                                
+                   0                                                                                                                                                                
+
+Elapsed: 00:00:00.00
+SQL> SELECT table_name, column_name, generation_type, identity_options
+  2  FROM dba_tab_identity_cols
+  3  WHERE owner = 'BOUTIQUE';
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                      GENERATION                                         
+-------------------------------------------------------------------------------------------------------------------------------- ----------                                         
+IDENTITY_OPTIONS                                                                                                                                                                    
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CLIENTS                                                                                                                                                                             
+ID_CLIENT                                                                                                                        BY DEFAULT                                         
+START WITH: 20001, INCREMENT BY: 1, MAX_VALUE: 9999999999999999999999999999, MIN_VALUE: 1, CYCLE_FLAG: N, CACHE_SIZE: 20, ORDER_FLAG: N, SCALE_FLAG: N, EXTEND_FLAG: N, SESSION_FLAG
+: N, KEEP_VALUE: N                                                                                                                                                                  
+                                                                                                                                                                                    
+PRODUITS                                                                                                                                                                            
+ID_PRODUIT                                                                                                                       BY DEFAULT                                         
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                      GENERATION                                         
+-------------------------------------------------------------------------------------------------------------------------------- ----------                                         
+IDENTITY_OPTIONS                                                                                                                                                                    
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+START WITH: 5001, INCREMENT BY: 1, MAX_VALUE: 9999999999999999999999999999, MIN_VALUE: 1, CYCLE_FLAG: N, CACHE_SIZE: 20, ORDER_FLAG: N, SCALE_FLAG: N, EXTEND_FLAG: N, SESSION_FLAG:
+ N, KEEP_VALUE: N                                                                                                                                                                   
+                                                                                                                                                                                    
+COMMANDES                                                                                                                                                                           
+ID_COMMANDE                                                                                                                      BY DEFAULT                                         
+START WITH: 200001, INCREMENT BY: 1, MAX_VALUE: 9999999999999999999999999999, MIN_VALUE: 1, CYCLE_FLAG: N, CACHE_SIZE: 20, ORDER_FLAG: N, SCALE_FLAG: N, EXTEND_FLAG: N, SESSION_FLA
+G: N, KEEP_VALUE: N                                                                                                                                                                 
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                      GENERATION                                         
+-------------------------------------------------------------------------------------------------------------------------------- ----------                                         
+IDENTITY_OPTIONS                                                                                                                                                                    
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                                    
+
+Elapsed: 00:00:00.02
+SQL> SELECT object_name, status
+  2  FROM dba_objects
+  3  WHERE owner = 'BOUTIQUE'
+  4  AND object_type = 'VIEW'
+  5  ORDER BY object_name;
+
+OBJECT_NAME                                                                                                                      STATUS                                             
+-------------------------------------------------------------------------------------------------------------------------------- -------                                            
+V_CLIENTS_ANON                                                                                                                   INVALID                                            
+V_COMMANDES                                                                                                                      INVALID                                            
+V_VENTES                                                                                                                         INVALID                                            
+
+Elapsed: 00:00:00.02
+SQL> SELECT name, type, line, position, text
+  2  FROM dba_errors
+  3  WHERE owner = 'BOUTIQUE'
+  4  AND type = 'VIEW'
+  5  ORDER BY name, sequence;
+
+no rows selected
+
+Elapsed: 00:00:00.04
+SQL> SELECT name, type, referenced_owner,
+  2         referenced_name, referenced_type
+  3  FROM dba_dependencies
+  4  WHERE owner = 'BOUTIQUE'
+  5  AND type = 'VIEW'
+  6  ORDER BY name, referenced_name;
+
+NAME                                                                                                                             TYPE                                               
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+REFERENCED_OWNER                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+REFERENCED_NAME                                                                                                                  REFERENCED_TYPE                                    
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+V_CLIENTS_ANON                                                                                                                   VIEW                                               
+BOUTIQUE                                                                                                                                                                            
+CLIENTS                                                                                                                          TABLE                                              
+                                                                                                                                                                                    
+V_COMMANDES                                                                                                                      VIEW                                               
+BOUTIQUE                                                                                                                                                                            
+COMMANDES                                                                                                                        TABLE                                              
+
+NAME                                                                                                                             TYPE                                               
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+REFERENCED_OWNER                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+REFERENCED_NAME                                                                                                                  REFERENCED_TYPE                                    
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+                                                                                                                                                                                    
+V_VENTES                                                                                                                         VIEW                                               
+BOUTIQUE                                                                                                                                                                            
+COMMANDES                                                                                                                        TABLE                                              
+                                                                                                                                                                                    
+V_VENTES                                                                                                                         VIEW                                               
+BOUTIQUE                                                                                                                                                                            
+
+NAME                                                                                                                             TYPE                                               
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+REFERENCED_OWNER                                                                                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+REFERENCED_NAME                                                                                                                  REFERENCED_TYPE                                    
+-------------------------------------------------------------------------------------------------------------------------------- -------------------                                
+LIGNES_COMMANDE                                                                                                                  TABLE                                              
+                                                                                                                                                                                    
+V_VENTES                                                                                                                         VIEW                                               
+BOUTIQUE                                                                                                                                                                            
+PRODUITS                                                                                                                         TABLE                                              
+                                                                                                                                                                                    
+
+Elapsed: 00:00:00.06
+SQL> SELECT table_name
+  2  FROM dba_tables
+  3  WHERE owner = 'BOUTIQUE'
+  4  ORDER BY table_name;
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+CATEGORIES                                                                                                                                                                          
+CLIENTS                                                                                                                                                                             
+COMMANDES                                                                                                                                                                           
+LIGNES_COMMANDE                                                                                                                                                                     
+PRODUITS                                                                                                                                                                            
+
+Elapsed: 00:00:00.02
+SQL> SELECT table_name, column_name
+  2  FROM dba_tab_columns
+  3  WHERE owner = 'BOUTIQUE'
+  4  AND table_name IN (
+  5      'CLIENTS',
+  6      'COMMANDES',
+  7      'PRODUITS',
+  8      'CATEGORIES',
+  9      'LIGNES_COMMANDE'
+ 10  )
+ 11  ORDER BY table_name, column_id;
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+CATEGORIES                                                                                                                                                                          
+ID_CATEGORIE                                                                                                                                                                        
+                                                                                                                                                                                    
+CATEGORIES                                                                                                                                                                          
+LIBELLE                                                                                                                                                                             
+                                                                                                                                                                                    
+CLIENTS                                                                                                                                                                             
+ID_CLIENT                                                                                                                                                                           
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+CLIENTS                                                                                                                                                                             
+NOM                                                                                                                                                                                 
+                                                                                                                                                                                    
+CLIENTS                                                                                                                                                                             
+EMAIL                                                                                                                                                                               
+                                                                                                                                                                                    
+CLIENTS                                                                                                                                                                             
+TELEPHONE                                                                                                                                                                           
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+CLIENTS                                                                                                                                                                             
+ADRESSE                                                                                                                                                                             
+                                                                                                                                                                                    
+CLIENTS                                                                                                                                                                             
+VILLE                                                                                                                                                                               
+                                                                                                                                                                                    
+COMMANDES                                                                                                                                                                           
+ID_COMMANDE                                                                                                                                                                         
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COMMANDES                                                                                                                                                                           
+ID_CLIENT                                                                                                                                                                           
+                                                                                                                                                                                    
+COMMANDES                                                                                                                                                                           
+DATE_COMMANDE                                                                                                                                                                       
+                                                                                                                                                                                    
+COMMANDES                                                                                                                                                                           
+STATUT                                                                                                                                                                              
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+LIGNES_COMMANDE                                                                                                                                                                     
+ID_COMMANDE                                                                                                                                                                         
+                                                                                                                                                                                    
+LIGNES_COMMANDE                                                                                                                                                                     
+ID_PRODUIT                                                                                                                                                                          
+                                                                                                                                                                                    
+LIGNES_COMMANDE                                                                                                                                                                     
+QUANTITE                                                                                                                                                                            
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+LIGNES_COMMANDE                                                                                                                                                                     
+PRIX_UNITAIRE                                                                                                                                                                       
+                                                                                                                                                                                    
+PRODUITS                                                                                                                                                                            
+ID_PRODUIT                                                                                                                                                                          
+                                                                                                                                                                                    
+PRODUITS                                                                                                                                                                            
+ID_CATEGORIE                                                                                                                                                                        
+                                                                                                                                                                                    
+
+TABLE_NAME                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+COLUMN_NAME                                                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+PRODUITS                                                                                                                                                                            
+NOM                                                                                                                                                                                 
+                                                                                                                                                                                    
+PRODUITS                                                                                                                                                                            
+PRIX                                                                                                                                                                                
+                                                                                                                                                                                    
+
+20 rows selected.
+
+Elapsed: 00:00:00.08
+SQL> SET LONG 10000
+SQL> SET LONGCHUNKSIZE 10000
+SQL> SET PAGESIZE 100
+SQL> 
+SQL> SELECT DBMS_METADATA.GET_DDL('VIEW', 'V_CLIENTS_ANON', 'BOUTIQUE')
+  2  FROM dual;
+
+DBMS_METADATA.GET_DDL('VIEW','V_CLIENTS_ANON','BOUTIQUE')                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                                    
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "BOUTIQUE"."V_CLIENTS_ANON" ("ID_CLIENT", "VILLE", "EMAIL_HACHE") AS                                                                     
+  SELECT id_client, ville, STANDARD_HASH(email,'SHA256') AS email_hache FROM boutique.clients                                                                                       
+                                                                                                                                                                                    
+
+Elapsed: 00:00:04.41
+SQL> 
+SQL> SELECT DBMS_METADATA.GET_DDL('VIEW', 'V_COMMANDES', 'BOUTIQUE')
+  2  FROM dual;
+
+DBMS_METADATA.GET_DDL('VIEW','V_COMMANDES','BOUTIQUE')                                                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                                    
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "BOUTIQUE"."V_COMMANDES" ("ID_COMMANDE", "ID_CLIENT", "DATE_COMMANDE", "STATUT") AS                                                      
+  SELECT id_commande, id_client, date_commande, statut FROM boutique.commandes                                                                                                      
+                                                                                                                                                                                    
+
+Elapsed: 00:00:00.09
+SQL> 
+SQL> SELECT DBMS_METADATA.GET_DDL('VIEW', 'V_VENTES', 'BOUTIQUE')
+  2  FROM dual;
+
+DBMS_METADATA.GET_DDL('VIEW','V_VENTES','BOUTIQUE')                                                                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                                    
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "BOUTIQUE"."V_VENTES" ("ID_COMMANDE", "DATE_COMMANDE", "STATUT", "ID_PRODUIT", "ID_CATEGORIE", "QUANTITE", "PRIX_UNITAIRE") AS           
+  SELECT c.id_commande, c.date_commande, c.statut, l.id_produit, p.id_categorie,                                                                                                    
+         l.quantite, l.prix_unitaire                                                                                                                                                
+  FROM boutique.commandes c                                                                                                                                                         
+  JOIN boutique.lignes_commande l ON l.id_commande = c.id_commande                                                                                                                  
+  JOIN boutique.produits p ON p.id_produit = l.id_produit                                                                                                                           
+                                                                                                                                                                                    
+
+Elapsed: 00:00:00.09
+SQL> ALTER VIEW BOUTIQUE.V_CLIENTS_ANON COMPILE;
+
+View altered.
+
+Elapsed: 00:00:00.31
+SQL> 
+SQL> ALTER VIEW BOUTIQUE.V_COMMANDES COMPILE;
+
+View altered.
+
+Elapsed: 00:00:00.02
+SQL> 
+SQL> ALTER VIEW BOUTIQUE.V_VENTES COMPILE;SELECT object_name, status
+  2  FROM dba_objects
+  3  WHERE owner = 'BOUTIQUE'
+  4  AND object_type = 'VIEW'
+  5  ORDER BY object_name;
+ALTER VIEW BOUTIQUE.V_VENTES COMPILE;SELECT object_name, status
+                                     *
+ERROR at line 1:
+ORA-03405: End of query reached; no additional text should follow. 
+Help: https://docs.oracle.com/error-help/db/ora-03405/ 
+
+

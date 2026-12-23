@@ -1,0 +1,91 @@
+SQL> CREATE OR REPLACE PROCEDURE boutique.rechercher_clients_vuln (p_nom IN VARCHAR2) AUTHID DEFINER AS
+  2    c SYS_REFCURSOR; v_id NUMBER; v_nom VARCHAR2(100); n PLS_INTEGER := 0;
+  3  BEGIN
+  4    OPEN c FOR 'SELECT id_client, nom FROM boutique.clients WHERE nom = ''' || p_nom || '''';
+  5    LOOP FETCH c INTO v_id, v_nom; EXIT WHEN c%NOTFOUND; n := n + 1; END LOOP;
+  6    CLOSE c;
+  7    DBMS_OUTPUT.PUT_LINE(n || ' client(s) trouve(s)');
+  8  END;
+  9  /
+
+Procedure created.
+
+SQL> CREATE OR REPLACE PROCEDURE boutique.rechercher_clients (p_nom IN VARCHAR2) AUTHID DEFINER AS
+  2    c SYS_REFCURSOR; v_id NUMBER; v_nom VARCHAR2(100); n PLS_INTEGER := 0;
+  3  BEGIN
+  4    OPEN c FOR 'SELECT id_client, nom FROM boutique.clients WHERE nom = :nom' USING p_nom;
+  5    LOOP FETCH c INTO v_id, v_nom; EXIT WHEN c%NOTFOUND; n := n + 1; END LOOP;
+  6    CLOSE c;
+  7    DBMS_OUTPUT.PUT_LINE(n || ' client(s) trouve(s)');
+  8  END;
+  9  /
+
+Procedure created.
+
+SQL> GRANT EXECUTE ON boutique.rechercher_clients TO role_operateur;
+
+Grant succeeded.
+
+SQL> PROMPT --- Nom normal
+--- Nom normal
+SQL> BEGIN boutique.rechercher_clients_vuln('Client 1'); END;
+  2  /
+1 client(s) trouve(s)                                                                                                                                 
+
+PL/SQL procedure successfully completed.
+
+SQL> BEGIN boutique.rechercher_clients('Client 1'); END;
+  2  /
+1 client(s) trouve(s)                                                                                                                                 
+
+PL/SQL procedure successfully completed.
+
+SQL> PROMPT --- Valeur d'injection
+--- Valeur d'injection
+SQL> BEGIN boutique.rechercher_clients_vuln(q'[' OR 1=1 --]'); END;
+  2  /
+20000 client(s) trouve(s)                                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+SQL> BEGIN boutique.rechercher_clients(q'[' OR 1=1 --]'); END;
+  2  /
+0 client(s) trouve(s)                                                                                                                                 
+
+PL/SQL procedure successfully completed.
+
+SQL> PROMPT --- L'operateur : version corrigee autorisee, version vulnerable refusee
+--- L'operateur : version corrigee autorisee, version vulnerable refusee
+SQL> CONNECT test_operateur/"Oper#Projet2026"@//localhost:1521/freepdb1
+Connected.
+SQL> SET SERVEROUTPUT ON
+SQL> BEGIN boutique.rechercher_clients('Client 1'); END;
+  2  /
+1 client(s) trouve(s)                                                                                                                                 
+
+PL/SQL procedure successfully completed.
+
+SQL> BEGIN boutique.rechercher_clients_vuln('Client 1'); END;
+  2  /
+BEGIN boutique.rechercher_clients_vuln('Client 1'); END;
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7: 
+PLS-00201: identifier 'BOUTIQUE.RECHERCHER_CLIENTS_VULN' must be declared 
+ORA-06550: line 1, column 7: 
+PL/SQL: Statement ignored 
+Help: https://docs.oracle.com/error-help/db/ora-06550/ 
+
+
+SQL> CONNECT / AS SYSDBA
+Connected.
+SQL> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SQL> SHOW CON_NAME
+
+CON_NAME                                                                                                                                              
+------------------------------                                                                                                                        
+FREEPDB1                                                                                                                                              
+SQL> SPOOL OFF

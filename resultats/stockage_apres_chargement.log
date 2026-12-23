@@ -1,0 +1,34 @@
+=== Stockage : apres_chargement ===
+
+SEGMENT_NAME                   SEGMENT_TYPE                           MO                                                                              
+------------------------------ --------------- -------------------------                                                                              
+SYS_C008770                    INDEX                                  20                                                                              
+LIGNES_COMMANDE                TABLE                                  17                                                                              
+COMMANDES                      TABLE                                   7                                                                              
+SYS_C008769                    INDEX                                   4                                                                              
+CLIENTS                        TABLE                                   2                                                                              
+SYS_C008774                    INDEX                                   2                                                                              
+SYS_C008773                    INDEX                                 .44                                                                              
+PRODUITS                       TABLE                                 .25                                                                              
+SYS_C008766                    INDEX                                 .13                                                                              
+CATEGORIES                     TABLE                                 .06                                                                              
+SYS_C008764                    INDEX                                 .06                                                                              
+SYS_C008765                    INDEX                                 .06                                                                              
+
+12 rows selected.
+
+
+                 TOTAL_MO                                                                                                                             
+-------------------------                                                                                                                             
+                       53                                                                                                                             
+
+
+TABLESPACE_NAME             TAILLE_FICHIERS_MO                                                                                                        
+-------------------- -------------------------                                                                                                        
+BOUTIQUE_DATA                              500                                                                                                        
+
+
+USERNAME        TABLESPACE_NAME                     UTILISE_MO                 MAX_BYTES                                                              
+--------------- -------------------- ------------------------- -------------------------                                                              
+BOUTIQUE        BOUTIQUE_DATA                               53                3221225472                                                              
+

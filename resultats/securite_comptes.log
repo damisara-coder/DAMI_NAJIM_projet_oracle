@@ -1,0 +1,89 @@
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Profile created.
+
+
+User altered.
+
+
+User altered.
+
+
+User altered.
+
+--- Limites du profil
+
+RESOURCE_NAME                LIMIT                                                                                                                    
+---------------------------- ------------------------------                                                                                           
+FAILED_LOGIN_ATTEMPTS        5                                                                                                                        
+PASSWORD_GRACE_TIME          7                                                                                                                        
+PASSWORD_LIFE_TIME           90                                                                                                                       
+PASSWORD_LOCK_TIME           .0416                                                                                                                    
+PASSWORD_VERIFY_FUNCTION     ORA12C_VERIFY_FUNCTION                                                                                                   
+
+--- Comptes du projet
+
+USERNAME             PROFILE         ACCOUNT_STATUS                                                                                                   
+-------------------- --------------- --------------------                                                                                             
+BOUTIQUE             DEFAULT         OPEN                                                                                                             
+TEST_OPERATEUR       PROFIL_APPLI    OPEN                                                                                                             
+TEST_REPORTING       PROFIL_APPLI    OPEN                                                                                                             
+TP_GESTION           PROFIL_APPLI    OPEN                                                                                                             
+
+--- Proprietaire sans authentification
+
+USERNAME             AUTHENTICATI ACCOUNT_STATUS                                                                                                      
+-------------------- ------------ --------------------                                                                                                
+BOUTIQUE             NONE         OPEN                                                                                                                
+
+--- Comptes ouverts (hors comptes Oracle)
+
+USERNAME             ACCOUNT_STATUS       PROFILE                                                                                                     
+-------------------- -------------------- ---------------                                                                                             
+ALICE                OPEN                 DEFAULT                                                                                                     
+BOB                  OPEN                 DEFAULT                                                                                                     
+BOUTIQUE             OPEN                 DEFAULT                                                                                                     
+CHARLIE              OPEN                 DEFAULT                                                                                                     
+COMPTA_USER          OPEN                 DEFAULT                                                                                                     
+HR                   OPEN                 DEFAULT                                                                                                     
+PDBADMIN             OPEN                 DEFAULT                                                                                                     
+RH_ADMIN             OPEN                 DEFAULT                                                                                                     
+RH_LECTURE           OPEN                 DEFAULT                                                                                                     
+RH_SAISIE            OPEN                 DEFAULT                                                                                                     
+RH_USER              OPEN                 DEFAULT                                                                                                     
+TEST_OPERATEUR       OPEN                 PROFIL_APPLI                                                                                                
+TEST_REPORTING       OPEN                 PROFIL_APPLI                                                                                                
+TP_AUDIT             OPEN                 DEFAULT                                                                                                     
+TP_BACKUP            OPEN                 DEFAULT                                                                                                     
+TP_GESTION           OPEN                 PROFIL_APPLI                                                                                                
+TP_OPTIM             OPEN                 DEFAULT                                                                                                     
+TP_RMAN              OPEN                 DEFAULT                                                                                                     
+
+18 rows selected.
+
+--- Privileges de PUBLIC sur les objets BOUTIQUE
+
+no rows selected
+
+--- Privileges systeme des roles et du compte de gestion
+
+GRANTEE            PRIVILEGE                                                                                                                          
+------------------ -------------------------                                                                                                          
+ROLE_OPERATEUR     CREATE SESSION                                                                                                                     
+ROLE_REPORTING     CREATE SESSION                                                                                                                     
+TP_GESTION         CREATE SESSION                                                                                                                     
+

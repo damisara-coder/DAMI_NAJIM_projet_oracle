@@ -1,5 +1,5 @@
 ;;; 
-Export: Release 23.26.3.0.0 - Production on Mon Dec 21 22:41:41 2026
+Export: Release 23.26.3.0.0 - Production on Wed Dec 23 02:10:11 2026
 Version 23.26.3.0.0
 
 Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
@@ -20,13 +20,13 @@ Processing object type SCHEMA_EXPORT/VIEW/VIEW
 Processing object type SCHEMA_EXPORT/VIEW/GRANT/OWNER_GRANT/OBJECT_GRANT
 Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
 Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
-. . exported "BOUTIQUE"."CATEGORIES"                       5.6 KB       1 rows
-. . exported "BOUTIQUE"."CLIENTS"                          7.4 KB       2 rows
-. . exported "BOUTIQUE"."COMMANDES"                        6.5 KB       1 rows
-. . exported "BOUTIQUE"."LIGNES_COMMANDE"                  6.5 KB       1 rows
-. . exported "BOUTIQUE"."PRODUITS"                         6.5 KB       2 rows
+. . exported "BOUTIQUE"."LIGNES_COMMANDE"                 13.9 MB  699322 rows
+. . exported "BOUTIQUE"."COMMANDES"                        5.4 MB  200000 rows
+. . exported "BOUTIQUE"."CLIENTS"                          1.4 MB   20000 rows
+. . exported "BOUTIQUE"."PRODUITS"                       146.6 KB    5000 rows
+. . exported "BOUTIQUE"."CATEGORIES"                       6.1 KB      30 rows
 Master table "TP_BACKUP"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
 ******************************************************************************
 Dump file set for TP_BACKUP.SYS_EXPORT_SCHEMA_01 is:
   /opt/oracle/backup/dpump/boutique_t0.dmp
-Job "TP_BACKUP"."SYS_EXPORT_SCHEMA_01" successfully completed at Mon Dec 21 22:43:02 2026 elapsed 0 00:01:15
+Job "TP_BACKUP"."SYS_EXPORT_SCHEMA_01" successfully completed at Wed Dec 23 02:11:25 2026 elapsed 0 00:01:08

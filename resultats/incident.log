@@ -1,24 +1,24 @@
 
 T1                                                                                                                                                    
 -------------------                                                                                                                                   
-2026-12-21 22:55:59                                                                                                                                   
+2026-12-23 02:11:32                                                                                                                                   
 
 
-6 rows deleted.
+22909 rows deleted.
 
 
-6 rows deleted.
+6569 rows deleted.
 
 
 Commit complete.
 
 
-COMMANDES_APRES_INCIDENT                                                                                                                              
-------------------------                                                                                                                              
-                       0                                                                                                                              
+ COMMANDES_APRES_INCIDENT                                                                                                                             
+-------------------------                                                                                                                             
+                   193436                                                                                                                             
 
 
 COMMANDES_JUSTE_AVANT_INCIDENT                                                                                                                        
 ------------------------------                                                                                                                        
-                             6                                                                                                                        
+                        200005                                                                                                                        
 
