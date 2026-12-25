@@ -11,8 +11,6 @@ DROP AUDIT POLICY pol_echecs_connexion;
 DROP AUDIT POLICY pol_insert_lignes;
 DROP USER test_operateur CASCADE;
 DROP USER test_reporting CASCADE;
-DROP USER tp_gestion CASCADE;
-DROP USER tp_backup CASCADE;
 DROP ROLE role_operateur;
 DROP ROLE role_reporting;
 DROP PROFILE profil_appli;
